@@ -8,8 +8,8 @@
 - Present a poster in January.
 - Send a short report and your code by 28 February.
 
-> Date conflict: the slide says 28 February, the teaching team's December message says 31 January
-> for the final submission. We follow the later message (31 January) unless the teaching team confirms otherwise.
+> Dates: the teaching team's December message (below) takes priority over this slide.
+> Final submission on **31 January**, not 28 February.
 
 ## Message from the teaching team (December 2026)
 - All material is shared by link (GitHub, Google Drive…), no WeTransfer. Check link permissions.
