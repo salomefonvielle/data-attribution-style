@@ -1,5 +1,7 @@
 # Work plan
 
+Experimental protocol (three experiments in logical order): [docs/protocol.md](protocol.md).
+
 Tick boxes as we go. S = Salomé, T = Téodora.
 
 ## Setup (Friday 18 December)
