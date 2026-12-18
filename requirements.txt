@@ -1,0 +1,13 @@
+# Pinned versions so that notebooks stay reproducible
+diffusers==0.30.3
+transformers>=4.41,<4.46
+accelerate
+datasets
+ftfy
+torch
+torchvision
+open_clip_torch
+numpy
+pyyaml
+matplotlib
+pytest

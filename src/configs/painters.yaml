@@ -1,0 +1,24 @@
+# Painters in our dataset (to be confirmed together).
+# "famous" supports the famous vs. lesser-known comparison: a painter widely present in LAION
+# may already be known to Stable Diffusion before customization.
+# "in_artchive" tells whether the painter also appears in the paper's test set.
+# Paintings come from WikiArt, not Artchive, to follow the course rule
+# (evaluate on data not used in the original paper).
+
+paintings_per_painter: 12
+generated_images_per_painter: 40
+
+painters:
+  - {key: monet,       name: Claude Monet,          famous: yes, in_artchive: yes}
+  - {key: renoir,      name: Pierre-Auguste Renoir, famous: yes, in_artchive: yes}
+  - {key: sisley,      name: Alfred Sisley,         famous: yes, in_artchive: yes}
+  - {key: pissarro,    name: Camille Pissarro,      famous: yes, in_artchive: yes}
+  - {key: degas,       name: Edgar Degas,           famous: yes, in_artchive: yes}
+  - {key: morisot,     name: Berthe Morisot,        famous: no,  in_artchive: yes}
+  - {key: caillebotte, name: Gustave Caillebotte,   famous: no,  in_artchive: yes}
+  - {key: bazille,     name: Frédéric Bazille,      famous: no,  in_artchive: yes}
+  - {key: guillaumin,  name: Armand Guillaumin,     famous: no,  in_artchive: no}
+  - {key: gonzales,    name: Eva Gonzalès,          famous: no,  in_artchive: no}
+
+# To check: Guillaumin and Gonzalès in WikiArt (huggan/wikiart);
+# otherwise replace them (e.g. Gustave Loiseau or Henri Lebasque).

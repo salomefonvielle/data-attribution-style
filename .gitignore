@@ -1,0 +1,29 @@
+# Data and weights: too heavy for Git, kept on Kaggle
+data/*
+!data/.gitkeep
+*.bin
+*.safetensors
+*.pth
+*.pt
+*.tar
+*.tar.gz
+*.zip
+
+# Large outputs (keep only final tables and figures)
+results/**/*.npy
+results/**/images/
+
+# Python and notebooks
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.pytest_cache/
+.venv/
+.DS_Store
+
+# Never in the repository, even private (it will be made public)
+*.pdf
+!deliverables/report/*.pdf
+!deliverables/poster/*.pdf
+*.mp4
+*.mov
