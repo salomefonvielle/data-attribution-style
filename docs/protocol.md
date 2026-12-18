@@ -1,137 +1,96 @@
 # Experimental protocol
 
-**Central question.** Recognizing a painter's style is not enough for attribution in the sense of copyright, which protects
-works, not styles: one has to find **which works** were used. A style can also come from a close painter or from LAION.
-We therefore measure attribution at two levels: the **painter** (style) and the **source** (the works used for training).
+Proposal of 18 December, to be discussed with Téodora.
 
-Three experiments, in logical order: each one relies on the previous one.
-This is also the order of the poster and the report.
+## Research question
 
-| # | Experiment | Question | Role |
-| --- | --- | --- | --- |
-| 1 | Reproduction | Do we get the paper's CLIP and DINO numbers on Artchive? | Validates our pipeline ("reimplement the method") |
-| 2 | Extension | Which features recognize the style, which ones find the works, and does combining them do both? | Main result ("evaluate on your own data", "extend it") |
-| 3 | New question | For a painter Stable Diffusion already knows, do the customized images still come from the training paintings? | Original result, link with copyright |
+**For a model customized on a painter, what do attribution methods actually retrieve: subjects, a style, or the works themselves?**
 
-Common setting: a painter's style is added to Stable Diffusion 1.4 with Custom Diffusion; the customized model generates
-new images (queries); an attribution method ranks candidate paintings by similarity to each query; the training paintings
-of that model (positives) should come first.
+The paper shows that CLIP and DINO work much worse for styles than for objects. Our hypothesis: they mostly capture
+content (subjects), while a style lies in texture (brushwork, palette). And for copyright, recognizing a style is not
+enough: one has to find the works that were used.
 
-## 1. Reproduction on Artchive
+## Common data
 
-**Question.** Does our pipeline give the paper's numbers, on the paper's data?
+- **Painters:** the 10 impressionists of `src/configs/painters.yaml`, including close painters (Monet, Sisley, Pissarro).
+- **Paintings (WikiArt):** 24 per painter: 12 for training, 12 "twins" never seen by the model.
+- **Models:** one Custom Diffusion model per painter, settings validated on 18 December (effective batch 8,
+  `--scale_lr`, lr 8e-5, 250 steps), weights loaded with `src/custom_diffusion.py` (`load_attn_procs` ignores them).
+- **Generated images, two prompt types:**
+  - the painter's subjects (river, village…);
+  - objects the painter never paints (bicycle, clock, cat…).
+- **Candidates:** all paintings, training and twins, of all painters.
+- **Methods:** CLIP, DINO, texture (VGG Gram matrices, `src/features.py`), combinations.
+- **Measures:**
+  - **painter level:** is the right painter retrieved?
+  - **source level:** among that painter's paintings, do the training paintings come before the twins? Chance = 0.5.
 
-**Data** (from the authors, see `notebooks/tests/00_check_data_access.ipynb` and the report of 18 December):
-- Artchive exemplars: extract only `exemplar/artchive` from `exemplar.tar.gz` (17.5 GB archive; work in `/tmp`, not `/kaggle/working`);
-- Artchive generated images: `testset`, same method;
-- precomputed CLIP and DINO features of the 1M LAION distractors (13.4 GB): no LAION images needed.
+## Prerequisite: style against subject test (Sisley)
 
-**Candidates.** Artchive exemplars + 1M LAION images, as in the paper.
+- **Question:** does Custom Diffusion transmit Sisley's brushwork, or only his subjects?
+- **How:** 144 images, 12 prompts (8 objects, 4 Sisley subjects) × 4 images × 3 conditions:
+  our model ("in the style of <new1> art"), base model with the name ("in the style of Alfred Sisley"),
+  base model without style. Same seeds across conditions.
+  - Blind visual judgment by two raters with a fixed grid (brushwork, light and palette, subject; 0 to 2 each),
+    agreement reported.
+  - First comparison of CLIP, DINO and texture against ~60 WikiArt candidates
+    (12 Sisley training, 12 Sisley twins, 12 Monet, 12 Pissarro, 12 Renoir).
+- **Role:** remove the only blocking risk before launching the 10 painters.
+- Note: the October run (`DL_custom_diffusion_sisley`) used `load_attn_procs` and an unscaled learning rate:
+  its images do not reflect the trained weights and are not used. We use the weights of version 3 of `DL_test_01`.
 
-**Methods.** CLIP and DINO, with the authors' code.
+## Step 1. Show the failure, and its cause
 
-**Measures.** Recall@10 and mAP, compared with the paper's table for Artchive.
-We also recompute them with our `src/metrics.py` on the same similarities: both must agree.
+- **The failure:** reproduce CLIP and DINO on Artchive with the provided LAION features, compared with the paper's table.
+- **The cause:** on our data, compare the two prompt types. If CLIP and DINO collapse on object prompts while the style
+  is still there, they were relying on subjects. Same check on the "object" images the paper already generated for
+  Artchive (each Artchive model has 40 ChatGPT prompts and 40 object prompts).
 
-**Success criterion.** Our numbers within a few points of the paper's. Otherwise we find the cause before going further.
+## Step 2. A measure of style
 
-**Bridge to experiment 2.** Same CLIP and DINO evaluation on Artchive with the exemplars only as candidates (no LAION).
-This gives the scale of the drop from "1M distractors" to "exemplars only", the setting of experiments 2 and 3.
+- **Question:** does texture retrieve the right painter, especially on object prompts and between close painters?
+- **Measures:** painter level, painter confusion matrix.
 
-## 2. Extension: style against works, on our impressionists
+## Step 3. Combine to find the works
 
-**Question.** Texture (brushwork, palette) should say *which painter*; DINO and CLIP (composition, subject) should say
-*which painting* among those of the same painter. Which features recognize the style, which ones find the works used,
-and does a combination do both?
+- **Question:** combining style (texture) and content (DINO), do we find the works that were used?
+- **Methods:** two stages (texture selects the painter, then DINO ranks that painter's paintings) and weighted sum.
+- **Measure:** source level, with the twins.
 
-**Data** (WikiArt, not used in the paper):
-- 10 painters (`src/configs/painters.yaml`), **24 paintings each**: 12 for training, 12 "twins" never seen by the model;
-- one Custom Diffusion model per painter, settings validated on 18 December: effective batch 8, `--scale_lr` (lr 8e-5),
-  250 steps, about 8 to 10 min on a T4. Weights loaded with `src/custom_diffusion.py` (`load_attn_procs` ignores them);
-- 40 generated images per painter, varied subjects, prompts fixed in advance and shared by all painters: 400 queries.
+## Outlook
 
-**Candidates.** The 240 paintings (120 training, 120 twins). No LAION: texture would require the 1M images.
+- **Similarity is not influence:** a painting can look alike without having been used. Model-based methods such as
+  D-TRAK aim at influence, with the caveats of Wang et al. 2024 (Attribution by Unlearning).
+- **Famous painters:** Stable Diffusion already knew them, so the paper's ground truth ("generated images come from the
+  exemplars") is itself questionable for them.
 
-**Methods.**
-- CLIP, DINO, texture (VGG Gram matrices, `src/features.py`);
-- weighted sum of the texture and DINO similarities (weight tuned on one or two held-out painters);
-- two stages: texture selects the painter, then DINO ranks that painter's paintings;
-- optional: the paper's contrastive mapper.
+## Possible outcomes (hypotheses written before running the analysis)
 
-**Hypothesis.**
+| If we observe… | What we report |
+| --- | --- |
+| CLIP and DINO collapse on object prompts, texture holds | the expected story |
+| CLIP and DINO also hold on object prompts | they already capture part of the style; the question becomes the works (step 3) |
+| Texture also fails | negative result to show; the combination can still be tested |
+| Custom Diffusion does not transmit the brushwork | the problem is upstream, known from the prerequisite test |
 
-| Method | Painter level (style) | Source level (works) |
+## Organization
+
+The steps follow each other in the reasoning, not in the computation: they are three readings of the same results table
+(one row per generated image, one column per method, ranks of the candidates). The work splits into independent blocks:
+
+| Block | Content | Depends on |
 | --- | --- | --- |
-| Texture | best | weak: two paintings by the same painter share the brushwork |
-| DINO / CLIP | weaker between close painters | better: composition and subject |
-| Combination | both | both |
+| A. Data and generation | WikiArt (paintings, twins, close painters), Custom Diffusion training, images with both prompt types | nothing |
+| B. Methods and measures | features (CLIP, DINO, texture, combinations) and measures, tested on images already generated | nothing |
+| C. Reproduction | Artchive, LAION features, comparison with the paper's table; Artchive object images | nothing |
+| D. Analysis and poster | reading the table, figures, poster | A, B, C |
 
-**Measures.**
-- Recall@10 and mAP, positives = the 12 training paintings of the query's model (as in the paper);
-- **painter level**: share of the top 10 painted by the right painter (recognizing the style);
-- **source level**: among the right painter's paintings in the top 10, share of training paintings against twins
-  (chance = 0.5). This separates "recognizes Sisley" from "finds the works the model learned from", which is the
-  question that matters for copyright ("was this work used for training?");
-- painter confusion matrix (do Monet, Sisley and Pissarro get mixed up?).
+## GPU budget (Kaggle T4, 30 h per week)
 
-**Check of the models.** Before evaluating, we look at the generated images of each painter and say in the report which
-customizations we judge successful, by eye. No automatic criterion based on CLIP or DINO, since they are compared methods.
-
-## 3. New question: is the ground truth still valid for famous painters?
-
-**Question.** The paper assumes that the images of a customized model come from its exemplars "by construction".
-Stable Diffusion already paints like Sisley from his name alone (18 December). For a painter it already knows, do the
-customized images still come from our 12 paintings, or mostly from what the model learned from LAION?
-
-**Extra data.** For each painter, 40 images from the base model with "in the style of [name]", same prompts and seeds as
-experiment 2, without customization. These images have **no** source among our paintings.
-
-**Measures.**
-- source-level score (experiment 2) for the customized images and for the name-prompt images;
-- the name-prompt score is the floor (expected near 0.5); the gap above it measures how much the customized images
-  really depend on our 12 paintings;
-- gap for the 5 famous painters against the 5 lesser-known ones, per painter and on average.
-
-**Separating the two explanations of a smaller gap for famous painters.**
-- If **all** methods drop by about the same amount, including the best one, the images depend less on our paintings:
-  the paper's ground truth is weaker for these painters, the methods are not to blame.
-- If some methods drop much more than others, it is a weakness of those methods.
-
-**Hypothesis.** The first case. If it holds: when an artist is already widely present in the original training data,
-fine-tuning on a few of their works is not enough to trace where the images come from. The most imitated artists are
-the hardest to defend through attribution.
-
-**Limits to state.** 5 painters per group, no statistical test with that size; "famous" is our judgment, not measured
-presence in LAION.
-
-## Optional: one painting at a time
-
-For a few training paintings, generate with a prompt that describes their subject ("a bridge over the Seine in winter in
-the style of <new1> art") and check whether the method ranks that painting first. A few dozen images; otherwise an
-outlook in the report.
-
-## Legal motivation (to word carefully, we are not lawyers)
-
-Copyright protects works, not a style; in Europe, training falls under the text and data mining exception, with an
-opt-out for authors. In both cases what matters is which works were used. This motivates the source level; it is not a
-result of the project.
-
-## Order of work and GPU budget
-
-| Step | When | GPU |
-| --- | --- | --- |
-| Experiment 1 data (Artchive extraction, LAION features) | 23 Dec, in parallel with training | none to little |
-| WikiArt collection, 24 paintings per painter | 23 Dec, CPU session, once for all painters | none |
-| 10 Custom Diffusion trainings | 23 Dec, saved versions | ~1 h 30 |
-| 400 customized + 400 name-prompt images | 24 Dec | ~2 h |
-| Features (CLIP, DINO, texture) and combinations on ~1,000 images | 25 to 26 Dec | ~15 min |
-| Analysis of experiment 2, then 3, **after experiment 1 is validated** | 26 Dec | none |
-
-Total about 4 GPU hours, out of 30 per week.
-
-## Poster, in the same order
-
-1. Reproduction: our numbers next to the paper's (small table).
-2. Grid: training paintings, twins, customized images, name-prompt images for 2 or 3 painters.
-3. Painter level and source level per method, side by side (style against works).
-4. Famous against lesser-known: source-level gap per painter, all methods.
+| Task | GPU |
+| --- | --- |
+| Prerequisite test (144 images, features) | ~30 min |
+| 10 Custom Diffusion trainings | ~1 h 30 |
+| Generation, 2 prompt types | ~1 h 30 |
+| Features on all images | ~15 min |
+| Reproduction (LAION features are provided) | little |
