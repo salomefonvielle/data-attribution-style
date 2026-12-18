@@ -81,3 +81,21 @@ which is exactly the famous vs. lesser-known contrast we want to study.
 **Next check** (a few minutes of GPU, no retraining): load the version 3 weights from the notebook output, print the
 attention processor classes of `pipe.unet` and `pipe.tokenizer.tokenize('<new1>')`, then generate the same prompt and seed
 with and without the weights and measure the pixel difference.
+
+## Resolution: notebook 02, the loading bug (same evening)
+
+`notebooks/tests/02_check_weight_loading.ipynb` reuses the weights of version 3 of notebook 01 (Kaggle notebook output added as input), without retraining.
+
+- **Version 1:** after `pipe.unet.load_attn_procs(...)`, every attention processor is still `AttnProcessor2_0`. With diffusers 0.30.3 this call returns without error but **does not install the Custom Diffusion layers**: the trained key/value weights were ignored in every generation of notebook 01.
+- **Version 3 (fix):** `src/custom_diffusion.py` installs `CustomDiffusionAttnProcessor2_0` by hand, as the training script does.
+  Result: 32 key/value tensors loaded (the 16 other entries of the file belong to self-attention layers, which are not trained);
+  processors become `CustomDiffusionAttnProcessor2_0`; the `<new1>` token is loaded correctly (cosine 1.0000 with the file).
+  Mean pixel difference with the base model: 54 out of 255, against nearly 0 before.
+
+![Weights loaded by hand](../../results/figures/test02_sisley_generated_fixed_loading.jpg)
+
+**The style is now learned:** pale skies, reflections on the water, light broken touch, trees and village streets typical of Sisley.
+The cat on red (bottom right) keeps more of the generic look: subjects far from the painter's work carry the style less well.
+
+**Feasibility: confirmed.** Use `load_custom_diffusion` from `src/custom_diffusion.py` instead of `load_attn_procs` in every generation notebook.
+Settings to keep for training: effective batch 8, `--scale_lr` (lr 8e-5), 250 steps, about 8 to 10 min on a T4, 7.5 GB.
