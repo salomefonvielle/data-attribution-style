@@ -6,7 +6,10 @@
 - Reimplement the method if feasible; you can try to extend it.
 - Evaluate the method on your own data, or on datasets not considered in the original paper.
 - Present a poster in January.
-- Send a short report and your code.
+- Send a short report and your code by 28 February.
+
+> Date conflict: the slide says 28 February, the teaching team's December message says 31 January
+> for the final submission. We follow the later message (31 January) unless the teaching team confirms otherwise.
 
 ## Message from the teaching team (December 2026)
 - All material is shared by link (GitHub, Google Drive…), no WeTransfer. Check link permissions.
