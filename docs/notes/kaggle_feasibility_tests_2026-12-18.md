@@ -38,7 +38,7 @@ and save the result as a private Kaggle dataset so it is downloaded only once. S
 ![Training paintings](../../results/figures/test01_sisley_training_paintings.jpg)
 ![Generated images](../../results/figures/test01_sisley_generated.jpg)
 
-**Is the style recognizable? No.** The training paintings are pale, light and airy; the generated images are
+**Is the style recognizable? No** (see the follow-up runs below). The training paintings are pale, light and airy; the generated images are
 saturated, high contrast, closer to a generic "painting" or Fauvist look. The pipeline works, the style is not learned.
 Likely cause: the learning rate. The notebook uses `1e-5` without `--scale_lr`, while the diffusers example scales it
 by the batch size and the paper trains with an effective rate of about `8e-5`. To test next: add `--scale_lr` or set
@@ -51,3 +51,33 @@ Per painter: about 4 min of training, 40 × 8 s ≈ 5.5 min of generation, plus 
 i.e. about **11 min of GPU**, so **about 2 GPU hours** for 10 painters (out of 30 h per week), even with twice as many steps.
 WikiArt collection should be done **once for all painters, on a CPU session**: the scan took 7 min for Sisley alone and
 counted against the GPU quota. Storage: about 230 MB of weights per painter, 2.3 GB in total, to keep in a Kaggle dataset.
+
+## Follow-up: versions 2 and 3 of notebook 01 (same evening)
+
+| Version | Change | Training | Peak memory | Images |
+| --- | --- | --- | --- | --- |
+| 1 | settings above (lr 1e-5, not scaled) | 3.6 min | 7.4 GB | saturated, not Sisley |
+| 2 | effective batch 8 and `--scale_lr`, so lr 8e-5 as in the paper | 9.6 min | 7.5 GB | **almost identical to version 1** |
+| 3 | same, without gradient checkpointing (batch 1, 8 accumulation steps), plus a weight diagnostic | 8.1 min | 7.5 GB | **almost identical to versions 1 and 2** |
+
+Diagnostic of version 3 (cell after training):
+- the 32 trained key/value matrices moved by **4.7 %** on average (up to 11 %) relative to Stable Diffusion 1.4;
+- the `<new1>` embedding moved far from its initialization `art` (cosine 0.55).
+
+**Conclusion: training works, generation does not use what was learned.** With the same seeds, three models trained with
+very different learning rates give nearly the same images; with weights that changed this much, that is only possible if the
+trained weights are not applied when generating. The suspect is therefore the loading cell
+(`pipe.unet.load_attn_procs` and `pipe.load_textual_inversion`), not training, not the learning rate, not the GPU.
+
+![Version 2](../../results/figures/test01_v2_sisley_generated.jpg)
+![Version 3](../../results/figures/test01_v3_sisley_generated.jpg)
+
+**Baseline** (Stable Diffusion 1.4 without any training, "in the style of Alfred Sisley"): already a convincing Sisley
+(pale skies, reflections, light touch). Useful for the project: for famous painters the base model already knows the style,
+which is exactly the famous vs. lesser-known contrast we want to study.
+
+![Baseline](../../results/figures/test01_v2_baseline_sd14.jpg)
+
+**Next check** (a few minutes of GPU, no retraining): load the version 3 weights from the notebook output, print the
+attention processor classes of `pipe.unet` and `pipe.tokenizer.tokenize('<new1>')`, then generate the same prompt and seed
+with and without the weights and measure the pixel difference.
