@@ -38,7 +38,7 @@ never used. Weights are loaded with `src/custom_diffusion.py` (`load_attn_procs`
   several people, a religious scene. For each painter a subject is **present** (at least 2 works of this genre in each
   lot), **absent** (none in his 24 works) or unclear (left out of the comparison);
 - 8 objects absent from all paintings, alone on a plain background: bicycle, typewriter, car, telephone, robot,
-  airplane, microscope, helicopter.
+  airplane, microscope, helicopter. Template: "a close-up painting of X on a plain background".
 
 **Generated images**, 4 per prompt, same seeds everywhere:
 
@@ -105,7 +105,8 @@ Either outcome is a result: a combination finds the works, or looking alike is n
 
 ## Side experiments
 
-- **How much training (3 painters):** model A trained 125 steps (as the paper), 250 and 1,000. If the effect of training
+- **How much training (3 painters fixed in advance: Sisley, Rembrandt, Pirosmani):** model A trained 125 steps (as the
+  paper), 250 and 1,000. If the effect of training
   appears only when the model is trained far too much, attribution by similarity works when the model memorizes.
 - **Fame:** the painter level of the "name" images measures what Stable Diffusion already knew of each painter. Results
   are then read against this value.
@@ -118,6 +119,8 @@ Either outcome is a result: a combination finds the works, or looking alike is n
 - Web-trained models (Stable Diffusion, CLIP, CSD) may have seen reproductions of famous paintings.
 - Works excluded by a colour rule and by hand (list in `notebooks/04`).
 - Our Custom Diffusion training is longer than the paper's (250 steps against 125).
+- With a painter's model, a sky or a field still appears behind about half of the objects (pilot on Sisley): the object
+  prompts reduce the painter's subjects, they do not remove them.
 
 ## Outlook
 
@@ -125,5 +128,6 @@ Similarity is not influence: methods that look inside the model (D-TRAK; unlearn
 
 ## Computing budget
 
-Kaggle, 30 GPU hours per week (shared with another course). About 18 hours of single GPU; with one worker per GPU
-(T4 × 2), about 9 hours of quota.
+Kaggle, 30 GPU hours per week (shared with another course). Measured on the pilot: 1.8 s per training step and 7.9 s per image
+on one T4. Training and generation: 15 hours of single GPU; with one worker per GPU (T4 × 2), about 8 hours of quota, in
+two notebooks of about 4 hours.

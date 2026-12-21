@@ -5,8 +5,8 @@ S = Salomé, T = Téodora.
 
 | When | Who | What |
 | --- | --- | --- |
-| Mon 21 Dec | S | Paintings collected and selected (notebooks 03, 04). Pilot on Sisley (notebook 05). Night run: 40 models and all images |
-| Tue 22 Dec | S | Check the night run, relaunch what failed. Launch the reproduction (step 1) |
+| Mon 21 Dec | S | Paintings collected and selected (notebooks 03, 04). Pilot on Sisley (notebook 05). Full run launched in the afternoon: 40 models and all images |
+| Tue 22 Dec | S | Check the full run, relaunch what failed. Launch the reproduction (step 1) |
 | Wed 23 Dec | T, S | T reads the paper and the protocol. 30 minutes together. Blind visual check |
 | Thu 24 Dec | T, S | Features and measures of steps 2 and 3 (notebooks 06, 07) |
 | Fri 25 Dec | T | Mapper (notebook 08) |

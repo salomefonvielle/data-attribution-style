@@ -2,6 +2,7 @@
 
 | Note | Content |
 | --- | --- |
+| [pilot_sisley_2026-12-21.md](pilot_sisley_2026-12-21.md) | Pilot of the training and generation notebook: timings, what the images show, decisions |
 | [paper_checked_2026-12-21.md](paper_checked_2026-12-21.md) | What the paper measures, its numbers and its code, checked line by line |
 | [test03_style_vs_subject_2026-12-19.md](test03_style_vs_subject_2026-12-19.md) | Test on Sisley: subject against manner, with the re-analysis of 21 December |
 | [kaggle_feasibility_tests_2026-12-18.md](kaggle_feasibility_tests_2026-12-18.md) | Feasibility on Kaggle, and the weight-loading bug of Custom Diffusion |

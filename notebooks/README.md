@@ -7,7 +7,7 @@ Run on Kaggle (import with *File, Import Notebook*; long runs with *Save Version
 | `02_reproduce_artchive.ipynb` | The authors' evaluation on their data | step 1 | to do |
 | `03_collect_paintings.ipynb` | 60 WikiArt works per painter, drawn at random | data | done (21 Dec) |
 | `04_select_paintings.ipynb` | Paintings in colour only, lots A and B of 12, 512 × 512 crops, present and absent subjects | data | done (21 Dec) |
-| `05_train_and_generate.ipynb` | Custom Diffusion models A and B, all generated images, one worker per GPU | data | pilot (21 Dec) |
+| `05_train_and_generate.ipynb` | Custom Diffusion models A and B, all generated images, one worker per GPU | data | pilot done, full run launched (21 Dec) |
 | `06_extract_features.ipynb` | CLIP, DINO, ViT, CSD, texture | steps 2, 3 | to do |
 | `07_evaluate.ipynb` | Measures, intervals, figures | steps 2, 3 | to do |
 | `08_train_mapper.ipynb` | The paper's mapper, reimplemented | step 3 | to do |
