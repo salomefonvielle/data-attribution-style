@@ -47,9 +47,14 @@ enough: one has to find the works that were used.
 
 ## Step 1. Show the failure, and its cause, for two families of descriptors
 
-**Claim to establish.** Attribution fails for styles, and it fails for **both** families of descriptors, for opposite
-reasons: generalist descriptors follow the **subject**, style descriptors capture a style that is **too coarse**
-(impressionism rather than the painter, the painter rather than the works).
+**Claim to establish.** Attribution fails for styles, for two different reasons depending on the family of descriptors:
+- **generalist descriptors** (CLIP, DINO) fail because they follow the **subject**;
+- **style descriptors** (Gram, CSD) answer another question: at best they recognize the **painter** (a style question,
+  where confusing close painters is a real limitation); by construction they cannot find the **works**, since two
+  paintings by the same painter share the same style (expected source level for a perfect style descriptor: chance).
+- Hence **style similarity is not attribution**, which motivates step 3 (combine and learn).
+- Note from the prerequisite test: texture is above chance at the source level (0.79), so it captures more than style
+  in the strict sense (properties of individual paintings, e.g. palette or light).
 
 **Descriptors.**
 
@@ -102,8 +107,9 @@ painters. To state in the report.
 | If we observe… | Conclusion |
 | --- | --- |
 | CLIP and DINO drop sharply on objects, style descriptors do not | generalist descriptors follow the subject |
-| Style descriptors stay stable but low at the painter level | they capture a coarse style (impressionism), not the painter |
-| CSD clearly better than Gram | a modern style descriptor partly solves the painter level: step 2 compares them finely |
+| Style descriptors confuse close painters (painter level) | their notion of style is too coarse: a real limitation |
+| Style descriptors near chance at the source level | expected: style similarity cannot find the works |
+| Style descriptors above chance at the source level | they capture more than style (properties of individual paintings) |
 | Objects replaced by landscapes in many images (visual check) | the drop is underestimated; report it, use the judged subsample |
 
 ## Step 2. A measure of style
