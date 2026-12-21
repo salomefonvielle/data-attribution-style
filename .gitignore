@@ -1,6 +1,6 @@
 # Data and weights: too heavy for Git, kept on Kaggle
-data/*
-!data/.gitkeep
+
+
 *.bin
 *.safetensors
 *.pth

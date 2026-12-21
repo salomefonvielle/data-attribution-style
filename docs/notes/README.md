@@ -1,11 +1,17 @@
-# Reading notes
+# Notes
 
-One note per paper, named `author_year.md`, in this folder.
-Paper PDFs are not versioned (copyright): we keep the link here, plus our notes.
+| Note | Content |
+| --- | --- |
+| [paper_checked_2026-12-21.md](paper_checked_2026-12-21.md) | What the paper measures, its numbers and its code, checked line by line |
+| [test03_style_vs_subject_2026-12-19.md](test03_style_vs_subject_2026-12-19.md) | Test on Sisley: subject against manner, with the re-analysis of 21 December |
+| [kaggle_feasibility_tests_2026-12-18.md](kaggle_feasibility_tests_2026-12-18.md) | Feasibility on Kaggle, and the weight-loading bug of Custom Diffusion |
 
-| Paper | Link | Note |
-| --- | --- | --- |
-| Wang et al., Evaluating Data Attribution for Text-to-Image Models (ICCV 2023) | [arXiv](https://arxiv.org/abs/2306.09345) | to do |
-| Kumari et al., Multi-Concept Customization of Text-to-Image Diffusion (CVPR 2023) | [arXiv](https://arxiv.org/abs/2212.04488) | to do |
-| Gatys et al., Image Style Transfer Using Convolutional Neural Networks (CVPR 2016) | [CVF](https://openaccess.thecvf.com/content_cvpr_2016/html/Gatys_Image_Style_Transfer_CVPR_2016_paper.html) | to do |
-| Park et al., TRAK: Attributing Model Behavior at Scale (ICML 2023) | [arXiv](https://arxiv.org/abs/2303.14186) | outlook |
+Paper PDFs are not versioned (copyright).
+
+| Paper | Link |
+| --- | --- |
+| Wang et al., Evaluating Data Attribution for Text-to-Image Models (ICCV 2023) | [arXiv](https://arxiv.org/abs/2306.09345) |
+| Kumari et al., Multi-Concept Customization of Text-to-Image Diffusion (CVPR 2023) | [arXiv](https://arxiv.org/abs/2212.04488) |
+| Gatys et al., Image Style Transfer Using Convolutional Neural Networks (CVPR 2016) | [CVF](https://openaccess.thecvf.com/content_cvpr_2016/html/Gatys_Image_Style_Transfer_CVPR_2016_paper.html) |
+| Somepalli et al., Measuring Style Similarity in Diffusion Models (2024) | [arXiv](https://arxiv.org/abs/2404.01292) |
+| Park et al., TRAK: Attributing Model Behavior at Scale (ICML 2023) | [arXiv](https://arxiv.org/abs/2303.14186) |

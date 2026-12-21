@@ -1,7 +1,7 @@
 # Feasibility tests on Kaggle (18 December 2026)
 
 Both test notebooks were run as saved versions (*Save & Run All*), private, on **GPU T4 x2**, Internet on.
-They were uploaded from `notebooks/tests/` without any change.
+They were uploaded from `notebooks/archive/` without any change.
 
 | Notebook | Kaggle (private) | Result | Duration |
 | --- | --- | --- | --- |
@@ -35,8 +35,8 @@ and save the result as a private Kaggle dataset so it is downloaded only once. S
 | Outputs | `pytorch_custom_diffusion_weights.bin` 77 MB, `<new1>.bin` 152 MB (it holds the whole token embedding matrix) |
 | Generation (50 steps) | 8 images in 65 s, **8.1 s per image** |
 
-![Training paintings](../../results/figures/test01_sisley_training_paintings.jpg)
-![Generated images](../../results/figures/test01_sisley_generated.jpg)
+![Training paintings](figures/test01_sisley_training_paintings.jpg)
+![Generated images](figures/test01_sisley_generated.jpg)
 
 **Is the style recognizable? No** (see the follow-up runs below). The training paintings are pale, light and airy; the generated images are
 saturated, high contrast, closer to a generic "painting" or Fauvist look. The pipeline works, the style is not learned.
@@ -69,14 +69,14 @@ very different learning rates give nearly the same images; with weights that cha
 trained weights are not applied when generating. The suspect is therefore the loading cell
 (`pipe.unet.load_attn_procs` and `pipe.load_textual_inversion`), not training, not the learning rate, not the GPU.
 
-![Version 2](../../results/figures/test01_v2_sisley_generated.jpg)
-![Version 3](../../results/figures/test01_v3_sisley_generated.jpg)
+![Version 2](figures/test01_v2_sisley_generated.jpg)
+![Version 3](figures/test01_v3_sisley_generated.jpg)
 
 **Baseline** (Stable Diffusion 1.4 without any training, "in the style of Alfred Sisley"): already a convincing Sisley
 (pale skies, reflections, light touch). Useful for the project: for famous painters the base model already knows the style,
 which is exactly the famous vs. lesser-known contrast we want to study.
 
-![Baseline](../../results/figures/test01_v2_baseline_sd14.jpg)
+![Baseline](figures/test01_v2_baseline_sd14.jpg)
 
 **Next check** (a few minutes of GPU, no retraining): load the version 3 weights from the notebook output, print the
 attention processor classes of `pipe.unet` and `pipe.tokenizer.tokenize('<new1>')`, then generate the same prompt and seed
@@ -84,7 +84,7 @@ with and without the weights and measure the pixel difference.
 
 ## Resolution: notebook 02, the loading bug (same evening)
 
-`notebooks/tests/02_check_weight_loading.ipynb` reuses the weights of version 3 of notebook 01 (Kaggle notebook output added as input), without retraining.
+`notebooks/archive/test02_check_weight_loading.ipynb` reuses the weights of version 3 of notebook 01 (Kaggle notebook output added as input), without retraining.
 
 - **Version 1:** after `pipe.unet.load_attn_procs(...)`, every attention processor is still `AttnProcessor2_0`. With diffusers 0.30.3 this call returns without error but **does not install the Custom Diffusion layers**: the trained key/value weights were ignored in every generation of notebook 01.
 - **Version 3 (fix):** `src/custom_diffusion.py` installs `CustomDiffusionAttnProcessor2_0` by hand, as the training script does.
@@ -92,7 +92,7 @@ with and without the weights and measure the pixel difference.
   processors become `CustomDiffusionAttnProcessor2_0`; the `<new1>` token is loaded correctly (cosine 1.0000 with the file).
   Mean pixel difference with the base model: 54 out of 255, against nearly 0 before.
 
-![Weights loaded by hand](../../results/figures/test02_sisley_generated_fixed_loading.jpg)
+![Weights loaded by hand](figures/test02_sisley_generated_fixed_loading.jpg)
 
 **The style is now learned:** pale skies, reflections on the water, light broken touch, trees and village streets typical of Sisley.
 The cat on red (bottom right) keeps more of the generic look: subjects far from the painter's work carry the style less well.

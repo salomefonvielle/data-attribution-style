@@ -1,6 +1,6 @@
 # Prerequisite test: style against subject on Sisley (19 December 2026)
 
-Notebook `notebooks/tests/03_style_vs_subject.ipynb`, Kaggle `salomfonvielle/dl-test-03-style-vs-subject`, version 1,
+Notebook `notebooks/archive/test03_style_vs_subject.ipynb`, Kaggle `salomfonvielle/dl-test-03-style-vs-subject`, version 1,
 private, GPU T4 x2, 1,847 s, successful. Model: weights of version 3 of `DL_test_01`, loaded with `load_custom_diffusion`.
 
 - 144 images: 12 prompts (8 objects, 4 Sisley subjects) × 4 images × 3 conditions (A our model, B base model with
@@ -11,7 +11,7 @@ private, GPU T4 x2, 1,847 s, successful. Model: weights of version 3 of `DL_test
 - Blind judging sheets: Kaggle output `judging_pages/page_1.jpg` to `page_4.jpg` and `judging_sheet.csv`.
   The key `judging_key.csv` is in the same output: **do not open it before judging**. Judging not done yet.
 
-![Condition A](../../results/figures/test03_condition_A.jpg)
+![Condition A](figures/test03_condition_A.jpg)
 
 ## Results
 

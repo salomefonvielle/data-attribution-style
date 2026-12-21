@@ -1,7 +1,7 @@
 # Data Attribution for Style-Customized Diffusion Models
 
-Can we recover the training images behind a generated image when a diffusion model
-has learned the style of a painter, even among painters with very similar styles?
+When a diffusion model has been customized on a painter, can similarity-based attribution find
+the paintings it was trained on, among other paintings by the same painter and by close painters?
 
 Deep Learning course project (Vincent Lepetit, MVA 2026-2027),
 by Salomé Fonvielle and Téodora Gospodaru.
@@ -17,38 +17,32 @@ by Salomé Fonvielle and Téodora Gospodaru.
 Our starting point is Wang et al., *Evaluating Data Attribution for Text-to-Image Models*
 (ICCV 2023, [arXiv](https://arxiv.org/abs/2306.09345),
 [code](https://github.com/PeterWang512/GenDataAttribution)). The paper customizes Stable Diffusion
-on an object or on a painter's style, then tries to retrieve the training images from the generated
-ones. Similarity-based methods (CLIP, DINO) perform clearly worse on styles than on objects.
+on an object or on a painter, then tries to retrieve the training images from the generated ones.
+Its scores are much lower for painters, and it looks for the training paintings among random web images only.
 
-**Hypothesis**: these representations mostly capture the *content* of an image, not its *texture*.
-
-**What we test**: do texture descriptors (Gram matrices of intermediate layers, as in neural style
-transfer) and the paper's learned similarity (contrastive mapper) outperform CLIP and DINO,
-especially among painters with very similar styles?
-
-## Plan
+**Our question:** for a model customized on a painter, what do attribution methods actually retrieve:
+what is represented, a style, or the works themselves?
 
 | Step | Content | Data |
 | --- | --- | --- |
-| 1. Reproduction | The paper's CLIP and DINO evaluation, with their code | Their painting set (Artchive) |
-| 2. Our dataset | Custom Diffusion on about ten Impressionist painters, then generation | WikiArt |
-| 3. Comparison | CLIP, DINO, texture, mapper; candidates = similar painters | Both datasets |
-| 4. Outlook | Gradient-based attribution (TRAK), not carried out | |
+| 1. Reproduction | The paper's evaluation, with the authors' code | Their painting set (Artchive) |
+| 2. Existing descriptors | What CLIP, DINO, ViT and a learned style descriptor rely on; whether they separate the training paintings from other paintings by the same painter | 20 painters, WikiArt |
+| 3. Our proposal | Texture, combinations, and the paper's learned mapper, reimplemented | Same |
+
+Full protocol: [docs/protocol.md](docs/protocol.md). Work plan: [docs/plan.md](docs/plan.md).
 
 ## Repository layout
 
 | Folder | Content |
 | --- | --- |
-| `docs/` | Project organisation: [work plan](docs/plan.md), [course instructions](docs/instructions.md), [reading notes](docs/notes/) |
-| `deliverables/` | What we hand in: `report/` and `poster/` (sources, drafts, final PDF) |
-| `notebooks/` | Notebooks to run on Kaggle, numbered in order ([list](notebooks/README.md)); feasibility checks in `tests/` |
-| `src/` | Reusable code: metrics, feature extraction, `configs/` (list of painters) |
+| `docs/` | [Protocol](docs/protocol.md), [work plan](docs/plan.md), [course instructions](docs/instructions.md), [notes and test reports](docs/notes/) |
+| `notebooks/` | Notebooks run on Kaggle, numbered in order ([list](notebooks/README.md)) |
+| `src/` | Reusable code: Custom Diffusion loader, features, metrics, list of painters |
 | `tests/` | Unit tests for `src/` (`pytest tests`) |
-| `results/` | Outputs: `tables/` and `figures/` |
-| `data/` | Local data, not versioned |
+| `results/` | Final tables and figures |
+| `deliverables/` | Report and poster |
 
-Kept out of the repository: paper PDFs (copyright; links in `docs/notes/`), datasets, generated
-images, model weights and the video.
+Kept out of the repository: paper PDFs, datasets, generated images, model weights (on Kaggle) and the video.
 
 ## Reproducing
 
