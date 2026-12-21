@@ -56,11 +56,27 @@ enough: one has to find the works that were used.
 - Note from the prerequisite test: texture is above chance at the source level (0.79), so it captures more than style
   in the strict sense (properties of individual paintings, e.g. palette or light).
 
+**Reference numbers (paper, Table 4, Artchive, pretrained features, Recall@10 / mAP).**
+
+| Descriptor | ChatGPT prompts | Object prompts | Relative drop of Recall@10 |
+| --- | --- | --- | --- |
+| ViT | 0.238 / 0.210 | 0.184 / 0.161 | −23 % |
+| CLIP | 0.234 / 0.198 | 0.175 / 0.144 | −25 % |
+| DINO | 0.211 / 0.181 | 0.162 / 0.136 | −23 % |
+| MoCo | 0.198 / 0.164 | 0.152 / 0.125 | −23 % |
+| SSCD | 0.171 / 0.142 | 0.140 / 0.115 | −18 % |
+| ALADIN (style) | 0.167 / 0.133 | 0.153 / 0.124 | −8 % |
+
+Best after tuning: CLIP trained on style models, 0.325 / 0.307 (ChatGPT prompts), 0.251 / 0.228 (object prompts).
+For comparison, object-centric models reach about 0.85 Recall@10 with pretrained DINO (ImageNet-Unseen, ChatGPT prompts).
+Already in the paper's own table: generalist features lose about a quarter of their Recall@10 from ChatGPT prompts to
+object prompts, the style descriptor ALADIN only 8 %. This is the pattern step 1 tests on our data.
+
 **Descriptors.**
 
 | Family | Descriptor | Status |
 | --- | --- | --- |
-| Generalist | CLIP ViT-B/16, DINO ViT-B/16 (optional: supervised ViT) | best in the paper (Table 4, Artchive) |
+| Generalist | CLIP ViT-B/16, DINO ViT-B/16, supervised ViT-B/16 | the strongest pretrained features on Artchive (Table 4: ViT first, CLIP close); CLIP best after tuning |
 | Style | VGG Gram matrices (Gatys et al. 2016), `src/features.py` | classic texture descriptor |
 | Style | CSD ViT-L (Somepalli et al. 2024), official weights `tomg-group-umd/CSD-ViT-L` | most recent style descriptor, designed for diffusion models |
 | Style | ALADIN (Ruta et al. 2021) | tested in the paper, last on Artchive; no public code found: **cited, not rerun** |
