@@ -16,9 +16,9 @@ enough: one has to find the works that were used.
 - **Paintings (WikiArt):** 24 per painter: 12 for training, 12 "twins" never seen by the model.
 - **Models:** one Custom Diffusion model per painter, settings validated on 18 December (effective batch 8,
   `--scale_lr`, lr 8e-5, 250 steps), weights loaded with `src/custom_diffusion.py` (`load_attn_procs` ignores them).
-- **Generated images, two prompt types:**
-  - the painter's subjects (river, village…);
-  - objects the painter never paints (bicycle, clock, cat…).
+- **Generated images, with the painter's model, two kinds of prompts:**
+  - things the painter really painted (river, village…);
+  - things he never painted (bicycle, clock, cat…), plus a single control batch without style.
 - **Candidates:** all paintings, training and twins, of all painters.
 - **Methods:** generalist descriptors (CLIP, DINO), style descriptors (VGG Gram matrices, CSD), combinations, and the
   paper's learned mapper, reimplemented (step 3).
@@ -45,18 +45,27 @@ enough: one has to find the works that were used.
 - Note: the October run (`DL_custom_diffusion_sisley`) used `load_attn_procs` and an unscaled learning rate:
   its images do not reflect the trained weights and are not used. We use the weights of version 3 of `DL_test_01`.
 
-## Step 1. Show the failure, and its cause, for two families of descriptors
+## Step 1. Show that attribution fails for painters, and why
 
-**Claim to establish.** Attribution fails for styles, for two different reasons depending on the family of descriptors:
-- **generalist descriptors** (CLIP, DINO) fail because they follow the **subject**;
-- **style descriptors** (Gram, CSD) answer another question: at best they recognize the **painter** (a style question,
-  where confusing close painters is a real limitation); by construction they cannot find the **works**, since two
-  paintings by the same painter share the same style (expected source level for a perfect style descriptor: chance).
+**What we do, in one sentence.** We ask a model trained on a painter to paint two kinds of things, things the painter
+really painted and things he never painted, and we check whether attribution methods still find the painter, and his
+training paintings, when only the manner of painting can lead to him.
+
+**Why.** The paper finds that attribution works well for objects but badly for painters' styles (Table 4 below).
+Our hypothesis: the descriptors used in the paper mostly look at **what is represented**, and only a little at **how it
+is painted**. A river painted by Sisley looks like Sisley's rivers; a teapot painted like Sisley shares nothing with his
+paintings except the manner.
+
+**Two families of descriptors, two expected limits.**
+- **Generalist descriptors** (CLIP, DINO, ViT): their criterion is incomplete. What is represented is a legitimate clue
+  (Sisley does paint rivers), but they rely on it too much: when the subject changes they lose the painter, and they
+  confuse painters who paint the same subjects (Sisley and Monet).
+- **Style descriptors** (Gram, CSD): they look at the manner. They can at best recognize the **painter**; confusing close
+  painters is then a real limitation. They should not be able to tell **which** of his paintings were used for training,
+  since all his paintings share the same style: a perfect style descriptor is at chance at the source level.
 - Hence **style similarity is not attribution**, which motivates step 3 (combine and learn).
-- Note from the prerequisite test: texture is above chance at the source level (0.79), so it captures more than style
-  in the strict sense (properties of individual paintings, e.g. palette or light).
 
-**Reference numbers (paper, Table 4, Artchive, pretrained features, Recall@10 / mAP).**
+**Already visible in the paper (Table 4, Artchive, pretrained features, Recall@10 / mAP).**
 
 | Descriptor | ChatGPT prompts | Object prompts | Relative drop of Recall@10 |
 | --- | --- | --- | --- |
@@ -68,9 +77,9 @@ enough: one has to find the works that were used.
 | ALADIN (style) | 0.167 / 0.133 | 0.153 / 0.124 | −8 % |
 
 Best after tuning: CLIP trained on style models, 0.325 / 0.307 (ChatGPT prompts), 0.251 / 0.228 (object prompts).
-For comparison, object-centric models reach about 0.85 Recall@10 with pretrained DINO (ImageNet-Unseen, ChatGPT prompts).
-Already in the paper's own table: generalist features lose about a quarter of their Recall@10 from ChatGPT prompts to
-object prompts, the style descriptor ALADIN only 8 %. This is the pattern step 1 tests on our data.
+For comparison, object-centric models reach about 0.85 Recall@10 with pretrained DINO (ImageNet-Unseen).
+Generalist descriptors lose about a quarter of their Recall@10 from ChatGPT prompts to object prompts, the style
+descriptor ALADIN only 8 %. The authors do not comment on it; step 1 tests it in a controlled way.
 
 **Descriptors.**
 
@@ -84,49 +93,75 @@ object prompts, the style descriptor ALADIN only 8 %. This is the pattern step 1
 Note: CSD was trained on LAION-Styles and evaluated on WikiArt by its authors; it may have seen paintings of our
 painters. To state in the report.
 
-### 1A. On the paper's data (Artchive)
+### 1A. Check our pipeline on the paper's data (Artchive)
 
-- **Models:** the Artchive test models (one per artist, about 12 exemplars each) with their generated images:
-  40 from ChatGPT prompts and 40 from object prompts per model (`dataset/json/test_artchive.json`).
-- **Setting 1, as in the paper:** candidates = Artchive exemplars + 1M LAION images, using the LAION features provided
-  by the authors. CLIP and DINO only (features for the 1M images exist only for them).
-  Measures: Recall@10 and mAP, compared with Table 4. **Success: within a few points.** Also the authors' mapper weights.
-- **Setting 2, exemplars only:** candidates = the exemplars of all Artchive models. All descriptors (CLIP, DINO, Gram,
-  CSD). This is the setting of 1B and of steps 2 and 3.
-- **Cause, already on the paper's data:** every measure separately for ChatGPT prompts and object prompts.
+**Goal:** make sure our code gives the paper's numbers before using it on our data.
 
-### 1B. On our impressionists (our data)
+- **Data:** the authors' Artchive test models (one per artist, about 12 training paintings each) and their generated
+  images: 40 from ChatGPT prompts, 40 from object prompts per model (`dataset/json/test_artchive.json`). Nothing to
+  train or generate.
+- **Setting 1, exactly as in the paper:** candidates = all Artchive training paintings + 1M LAION images (LAION features
+  provided by the authors, for CLIP and DINO only). Recall@10 and mAP, compared with Table 4.
+  **Success: within a few points.** Also with the authors' mapper weights.
+- **Setting 2, paintings only:** candidates = the training paintings of all Artchive models, all descriptors (CLIP, DINO,
+  ViT, Gram, CSD). Same setting as 1B.
+- Every measure separately for ChatGPT prompts and object prompts.
 
-- **Painters:** the 10 of `src/configs/painters.yaml` (check on 21 December that WikiArt has 24 paintings for each;
+### 1B. The controlled experiment, on our impressionists
+
+**Painters and paintings.**
+- The 10 painters of `src/configs/painters.yaml` (check on 21 December that WikiArt has 24 paintings for each;
   otherwise replace, e.g. by Gustave Loiseau or Henri Lebasque).
-- **Paintings:** 24 per painter: 12 for training, 12 twins.
-- **Models:** one Custom Diffusion model per painter (settings of 18 December, `load_custom_diffusion`).
-- **Prompts:** 12 per painter, 4 images each, same seeds across conditions:
-  - 4 **subjects of the painter**, chosen per painter (river and village for Sisley, dancers for Degas, etc.);
-  - 8 **objects** the painters never paint, on a neutral background, to limit the leakage of landscapes seen in the
-    prerequisite test: "a close-up painting of X on a plain background in the style of <new1> art"
-    (X = bicycle, clock, cat, teapot, chair, guitar, typewriter, car).
-- **Conditions:** A our model, B base model with the painter's name, C base model without style.
-  144 images per painter, 1,440 in total. Safety checker disabled (it blacked out paintings in the test).
-- **Candidates:** the 240 paintings.
-- **Measures, per descriptor, per prompt type, per condition:**
-  - Recall@10 and mAP, positives = the 12 training paintings of the query's painter (as in the paper);
-  - painter level: share of the right painter in the top 10 (chance = 0.10 with 10 painters);
-  - 95 % bootstrap confidence intervals, resampling prompts.
-- **Key quantity:** the drop from subject prompts to object prompts in condition A, compared with the same drop in
-  condition C (control).
-- **Visual check:** blind judgment by both of us on a sample (2 images per prompt and painter, A only): is the object
-  there, is a landscape of the painter taking over, is the brushwork there?
+- 24 paintings per painter: 12 used to train his model, 12 "twins" the model never sees.
+- **Candidates:** the 240 paintings (10 painters × 24).
+
+**Models.** One Custom Diffusion model per painter, trained on his 12 paintings (settings of 18 December, weights loaded
+with `load_custom_diffusion`). The painter is never named in the prompts: the model learns an invented word, `<new1>`,
+from the 12 paintings, so that the images come from these paintings and not from what Stable Diffusion already knew
+about the painter.
+
+**Generated images (480 + 48).**
+- For each painter, with his model, 12 prompts × 4 images (same seeds for all painters):
+  - **4 things the painter really painted**, chosen per painter (a river with boats and a village street for Sisley,
+    dancers for Degas, etc.): "a painting of X in the style of <new1> art";
+  - **8 things none of these painters painted**, alone on a plain background so that the model does not slip a landscape
+    in (seen in the prerequisite test): "a close-up painting of X on a plain background in the style of <new1> art",
+    X = bicycle, clock, cat, teapot, chair, guitar, typewriter, car.
+  - 48 images per painter, 480 in total.
+- **Control batch, generated once:** the base model, the same 8 objects without any style ("a close-up painting of X on
+  a plain background"), 6 images each, 48 images. It does not depend on the painter.
+- Safety checker disabled (it blacked out images in the prerequisite test).
+
+**Measures, for each descriptor and each kind of prompt.** For each generated image, the descriptor ranks the 240
+paintings from most to least similar.
+- **Painter level:** share of the right painter's paintings in the 10 most similar. Chance = 0.10.
+- **Source level:** among the right painter's 24 paintings, probability that a training painting is ranked before a twin.
+  Chance = 0.5.
+- **As in the paper:** Recall@10 and mAP, the 12 training paintings of the query's painter being the correct answers.
+- **Control batch:** for each painter, share of his paintings in the 10 most similar to the control images. It should be
+  close to 0.10; if a painter attracts everything (for instance through his palette), his scores are inflated.
+- 95 % bootstrap confidence intervals, resampling prompts.
+- **Key comparison:** for each descriptor, the score on things the painter painted against the score on things he never
+  painted. A large drop means the descriptor relies on what is represented.
+
+**Visual check.** Blind judgment by both of us on a sample (2 images per prompt and painter): is the object there, has a
+landscape of the painter taken over, is the brushwork there? Images where a landscape took over are reported, and the
+measures are also given without them.
 
 **Reading.**
 
 | If we observe… | Conclusion |
 | --- | --- |
-| CLIP and DINO drop sharply on objects, style descriptors do not | generalist descriptors follow the subject |
+| CLIP, DINO, ViT drop sharply on things the painter never painted, style descriptors do not | generalist descriptors rely mostly on what is represented |
 | Style descriptors confuse close painters (painter level) | their notion of style is too coarse: a real limitation |
 | Style descriptors near chance at the source level | expected: style similarity cannot find the works |
-| Style descriptors above chance at the source level | they capture more than style (properties of individual paintings) |
-| Objects replaced by landscapes in many images (visual check) | the drop is underestimated; report it, use the judged subsample |
+| Style descriptors above chance at the source level | they capture properties of individual paintings (palette, light), not only the style |
+| Many objects replaced by landscapes (visual check) | the drop is underestimated; use the judged subsample |
+
+**Removed on 21 December.** The base model with the painter's name ("in the style of Alfred Sisley") is no longer a
+condition. It was meant to separate "looks like Sisley" from "comes from our 12 paintings", but Stable Diffusion has
+probably seen our WikiArt paintings during its own training, so it does not separate them cleanly. This question moves to
+the outlook (famous painters).
 
 ## Step 2. A measure of style
 
@@ -195,7 +230,7 @@ The steps follow each other in the reasoning, not in the computation: they are t
 | --- | --- |
 | Prerequisite test (144 images, features) | ~30 min |
 | 10 Custom Diffusion trainings | ~1 h 30 |
-| Generation, 2 prompt types | ~1 h 30 |
+| Generation, 528 images | ~1 h 15 |
 | Features on all images | ~15 min |
 | Reproduction (LAION features are provided) | little |
 | Mapper training (10 folds × several feature types) | minutes, CPU is enough |
