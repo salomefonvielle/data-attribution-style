@@ -20,8 +20,8 @@ enough: one has to find the works that were used.
   - the painter's subjects (river, village…);
   - objects the painter never paints (bicycle, clock, cat…).
 - **Candidates:** all paintings, training and twins, of all painters.
-- **Methods:** CLIP, DINO, texture (VGG Gram matrices, `src/features.py`), combinations, and the paper's learned mapper,
-  reimplemented (step 3).
+- **Methods:** generalist descriptors (CLIP, DINO), style descriptors (VGG Gram matrices, CSD), combinations, and the
+  paper's learned mapper, reimplemented (step 3).
 - **Measures:**
   - **painter level:** is the right painter retrieved?
   - **source level:** among that painter's paintings, do the training paintings come before the twins? Chance = 0.5.
@@ -45,12 +45,66 @@ enough: one has to find the works that were used.
 - Note: the October run (`DL_custom_diffusion_sisley`) used `load_attn_procs` and an unscaled learning rate:
   its images do not reflect the trained weights and are not used. We use the weights of version 3 of `DL_test_01`.
 
-## Step 1. Show the failure, and its cause
+## Step 1. Show the failure, and its cause, for two families of descriptors
 
-- **The failure:** reproduce CLIP and DINO on Artchive with the provided LAION features, compared with the paper's table.
-- **The cause:** on our data, compare the two prompt types. If CLIP and DINO collapse on object prompts while the style
-  is still there, they were relying on subjects. Same check on the "object" images the paper already generated for
-  Artchive (each Artchive model has 40 ChatGPT prompts and 40 object prompts).
+**Claim to establish.** Attribution fails for styles, and it fails for **both** families of descriptors, for opposite
+reasons: generalist descriptors follow the **subject**, style descriptors capture a style that is **too coarse**
+(impressionism rather than the painter, the painter rather than the works).
+
+**Descriptors.**
+
+| Family | Descriptor | Status |
+| --- | --- | --- |
+| Generalist | CLIP ViT-B/16, DINO ViT-B/16 (optional: supervised ViT) | best in the paper (Table 4, Artchive) |
+| Style | VGG Gram matrices (Gatys et al. 2016), `src/features.py` | classic texture descriptor |
+| Style | CSD ViT-L (Somepalli et al. 2024), official weights `tomg-group-umd/CSD-ViT-L` | most recent style descriptor, designed for diffusion models |
+| Style | ALADIN (Ruta et al. 2021) | tested in the paper, last on Artchive; no public code found: **cited, not rerun** |
+
+Note: CSD was trained on LAION-Styles and evaluated on WikiArt by its authors; it may have seen paintings of our
+painters. To state in the report.
+
+### 1A. On the paper's data (Artchive)
+
+- **Models:** the Artchive test models (one per artist, about 12 exemplars each) with their generated images:
+  40 from ChatGPT prompts and 40 from object prompts per model (`dataset/json/test_artchive.json`).
+- **Setting 1, as in the paper:** candidates = Artchive exemplars + 1M LAION images, using the LAION features provided
+  by the authors. CLIP and DINO only (features for the 1M images exist only for them).
+  Measures: Recall@10 and mAP, compared with Table 4. **Success: within a few points.** Also the authors' mapper weights.
+- **Setting 2, exemplars only:** candidates = the exemplars of all Artchive models. All descriptors (CLIP, DINO, Gram,
+  CSD). This is the setting of 1B and of steps 2 and 3.
+- **Cause, already on the paper's data:** every measure separately for ChatGPT prompts and object prompts.
+
+### 1B. On our impressionists (our data)
+
+- **Painters:** the 10 of `src/configs/painters.yaml` (check on 21 December that WikiArt has 24 paintings for each;
+  otherwise replace, e.g. by Gustave Loiseau or Henri Lebasque).
+- **Paintings:** 24 per painter: 12 for training, 12 twins.
+- **Models:** one Custom Diffusion model per painter (settings of 18 December, `load_custom_diffusion`).
+- **Prompts:** 12 per painter, 4 images each, same seeds across conditions:
+  - 4 **subjects of the painter**, chosen per painter (river and village for Sisley, dancers for Degas, etc.);
+  - 8 **objects** the painters never paint, on a neutral background, to limit the leakage of landscapes seen in the
+    prerequisite test: "a close-up painting of X on a plain background in the style of <new1> art"
+    (X = bicycle, clock, cat, teapot, chair, guitar, typewriter, car).
+- **Conditions:** A our model, B base model with the painter's name, C base model without style.
+  144 images per painter, 1,440 in total. Safety checker disabled (it blacked out paintings in the test).
+- **Candidates:** the 240 paintings.
+- **Measures, per descriptor, per prompt type, per condition:**
+  - Recall@10 and mAP, positives = the 12 training paintings of the query's painter (as in the paper);
+  - painter level: share of the right painter in the top 10 (chance = 0.10 with 10 painters);
+  - 95 % bootstrap confidence intervals, resampling prompts.
+- **Key quantity:** the drop from subject prompts to object prompts in condition A, compared with the same drop in
+  condition C (control).
+- **Visual check:** blind judgment by both of us on a sample (2 images per prompt and painter, A only): is the object
+  there, is a landscape of the painter taking over, is the brushwork there?
+
+**Reading.**
+
+| If we observe… | Conclusion |
+| --- | --- |
+| CLIP and DINO drop sharply on objects, style descriptors do not | generalist descriptors follow the subject |
+| Style descriptors stay stable but low at the painter level | they capture a coarse style (impressionism), not the painter |
+| CSD clearly better than Gram | a modern style descriptor partly solves the painter level: step 2 compares them finely |
+| Objects replaced by landscapes in many images (visual check) | the drop is underestimated; report it, use the judged subsample |
 
 ## Step 2. A measure of style
 
