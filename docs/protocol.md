@@ -33,23 +33,19 @@ Consequences for us:
 - object scores (0.85) and painter scores (0.24) are not on the same scale (maximum 1 against 0.795), but the gap
   remains large.
 
-## Common data
+## Four questions, three steps
 
-- **Painters:** the 10 impressionists of `src/configs/painters.yaml`, including close painters (Monet, Sisley, Pissarro).
-- **Paintings (WikiArt):** 24 per painter, drawn at random, then split at random (fixed seed) into 12 training paintings
-  and 12 "twins" never seen by the model.
-- **Models:** one Custom Diffusion model per painter on Stable Diffusion 1.4, settings validated on 18 December
-  (batch 1 × 8 accumulation steps, learning rate 1e-5 with `--scale_lr`, i.e. 8e-5, 250 steps, no regularization images),
-  training prompt "a picture in the style of <new1> art" (the paper's), weights loaded with `src/custom_diffusion.py`
-  (`load_attn_procs` ignores them). Difference with the paper: it stops training at 125 iterations.
-- **Generated images, with the painter's model:** things in the painter's paintings, things absent from them (step 1).
-- **Candidates:** the 240 paintings, training and twins, of all painters.
-- **Methods:** generalist descriptors (CLIP, DINO, supervised ViT), style descriptors (VGG Gram matrices, CSD),
-  combinations, and the paper's learned mapper, reimplemented (step 3).
-- **Measures:**
-  - **painter level:** share of the right painter's paintings in the top 10. Chance = 0.10.
-  - **source level:** among the right painter's 24 paintings, probability that a training painting is ranked before a
-    twin. Chance = 0.5.
+| Step | Question | What is measured | Images |
+| --- | --- | --- | --- |
+| 1 | **Q1. Are the works retrieved?** | the paper's measures, with the authors' code | the paper's data (Artchive) |
+| 1 | **Q2. Do generalist descriptors rely on what is represented?** | painter level, things present in the paintings against things absent | ours |
+| 2 | **Q3. Do style descriptors retrieve the style?** | painter level on things absent; confusions between close and distant painters | ours |
+| 3 | **Q4. Does a combination retrieve the works?** | the 12 training paintings among the 240, and before the twins | ours |
+
+Q2, Q3 and Q4 are three readings of the same table (one row per generated image, one column per descriptor, ranks of
+the 240 paintings). Q3's style descriptors are justified by Q2: if generalist descriptors rely on what is represented, a
+descriptor of the manner is missing. Q4 is a hypothesis, not a consequence of Q2 and Q3: what is represented and the
+manner are both shared by the training paintings and the twins.
 
 ## Prerequisite: style against subject test (Sisley)
 
@@ -73,76 +69,7 @@ Consequences for us:
 - Note: the October run (`DL_custom_diffusion_sisley`) used `load_attn_procs` and an unscaled learning rate:
   its images do not reflect the trained weights and are not used.
 
-## Step 1. Does attribution of a painter's works rely on what is represented?
-
-**What we do, in one sentence.** We ask a model trained on a painter to paint things that are in his paintings and things
-that are not, and we check whether each descriptor still finds the painter, and his training paintings, when only the
-manner of painting can lead to him.
-
-**Hypotheses.**
-- **Generalist descriptors** (CLIP, DINO, ViT): their criterion is incomplete. What is represented is a legitimate clue
-  (Sisley does paint rivers), but they rely on it too much: when the subject is absent from the painter's works, they
-  lose the painter; and they confuse painters who paint the same subjects (Sisley and Monet).
-- **Style descriptors** (Gram, CSD): they look at the manner. They can at best recognize the **painter**; confusing close
-  painters is then a real limitation. They should not be able to tell **which** of his paintings were used for training,
-  since his paintings share the same style: a pure style descriptor is at chance at the source level.
-- If both hold, neither family does attribution: **style similarity is not attribution**. This motivates step 3.
-
-**Reference numbers (paper, Table 4, Artchive, pretrained features, Recall@10 / mAP).**
-
-| Descriptor | ChatGPT prompts | Object prompts | Change of Recall@10 |
-| --- | --- | --- | --- |
-| ViT | 0.238 / 0.210 | 0.184 / 0.161 | −23 % |
-| CLIP | 0.234 / 0.198 | 0.175 / 0.144 | −25 % |
-| DINO | 0.211 / 0.181 | 0.162 / 0.136 | −23 % |
-| MoCo | 0.198 / 0.164 | 0.152 / 0.125 | −23 % |
-| SSCD | 0.171 / 0.142 | 0.140 / 0.115 | −18 % |
-| ALADIN (style) | 0.167 / 0.133 | 0.153 / 0.124 | −8 % |
-
-- Best after tuning (learned mapper): CLIP trained on style models, 0.325 / 0.307 (ChatGPT), 0.251 / 0.228 (object).
-- Object models, for comparison: pretrained DINO reaches 0.851 Recall@10 (ImageNet-Unseen, ChatGPT prompts).
-- **The two prompt types of the paper** (section 3.3, appendix A), identical for all artists:
-  "ChatGPT prompts" are painting captions followed by "in the style of V* art" ("The magic of the forest in the style
-  of V* art"); "object prompts" are "A painting of <object> in the style of V* art", with objects "that can appear on
-  a design, poster, or painting" (flowers and rivers are the two examples given). 10 prompts of each type are held out
-  for the test; the list of the 10 test objects is in supplementary files, not in the PDF nor in the released code.
-- **What this table does and does not show.** On Artchive, every descriptor scores lower on object prompts, the style
-  descriptor ALADIN least (−8 % against −23 to −25 % for ViT, CLIP, DINO). But on the other style test set of the paper
-  (BAM-FG, Table 3) every descriptor scores **higher** on object prompts (CLIP 0.170 → 0.225, DINO 0.184 → 0.239,
-  ViT 0.215 → 0.278, ALADIN 0.155 → 0.259). In both tables ALADIN is the descriptor that fares best on object prompts
-  relative to ChatGPT prompts. This is compatible with our hypothesis, but it is **not evidence**: the paper's object
-  prompts are not chosen with respect to what each painter paints. Step 1B is the controlled version.
-
-**Descriptors.**
-
-| Family | Descriptor | Remarks |
-| --- | --- | --- |
-| Generalist | CLIP | the paper says ViT-B/16; the released code loads **ViT-B/32** (`models/clip_model.py`). 1A uses the authors' code unchanged and tells which one reproduces Table 4; 1B uses that one. The prerequisite test used ViT-B/16 |
-| Generalist | DINO ViT-B/16 | `torch.hub`, as in the authors' code |
-| Generalist | Supervised ViT-B/16 | `timm` `vit_base_patch16_384`, input 384, as in the authors' code. First on Artchive among pretrained features |
-| Style | VGG Gram matrices (Gatys et al. 2016), `src/features.py` | classic texture descriptor; 174,560 dimensions per image, so only for small candidate sets. Light variant: channel means and standard deviations, 1,920 dimensions (near-identical results in the prerequisite test) |
-| Style | CSD ViT-L (Somepalli et al. 2024), weights `tomg-group-umd/CSD-ViT-L` | recent style descriptor, fine-tuned from CLIP on LAION-Styles (511,921 web images with artist, medium and movement tags taken from captions). WikiArt is used by its authors for evaluation only, not for training. Reproductions of famous paintings, tagged with the painter's name, are probably in LAION-Styles whatever the source we take them from: a possible advantage at the painter level, none at the source level. Same remark for CLIP. To state in the report; compare famous and lesser-known painters |
-| Style | ALADIN (Ruta et al. 2021) | in the paper (Recall@10): last of six on Artchive with ChatGPT prompts, fourth with object prompts. Not in the authors' released code, no public code found: **cited, not rerun** |
-
-### 1A. Check our pipeline on the paper's data (Artchive)
-
-**Goal:** make sure our code gives the paper's numbers before using it on our data.
-
-- **Data:** the authors' Artchive test set (`dataset/json/test_artchive.json`): 255 models, 3,081 training paintings,
-  40 images from ChatGPT prompts and 40 from object prompts per model (20,400 images). Nothing to train or generate.
-  **To check first:** size of the archive of generated images, and disk space on Kaggle (the 17.5 GB archive of training
-  images did not fit in `/kaggle/working` on 18 December).
-- **Setting 1, exactly as in the paper:** the authors' `eval.py`: for each query, candidates = 1M LAION images + the
-  training paintings of the query's model. Recall@10 and mAP, compared with Table 4 (pretrained rows).
-  **Success: within a few points.** The authors' script runs DINO, CLIP, MoCo, ViT and SSCD; the LAION feature archive
-  (13.4 GB) matches the size of these five (**to check when unpacking**). Then with the authors' mapper weights
-  (`weights/mapper/<model>_tuned.pth`; a second archive contains the variants trained on objects only and on styles only).
-- **Setting 2, paintings only (ours):** candidates = the 3,081 training paintings of all Artchive models. Here the
-  paintings of other artists are the distractors. CLIP, DINO, ViT, CSD, and texture in its light variant
-  (full Gram matrices of 23,481 images do not fit in memory). Same kind of setting as 1B.
-- Every measure separately for ChatGPT prompts and object prompts.
-
-### 1B. The controlled experiment, on our impressionists
+## Our data and measures (questions 2, 3 and 4)
 
 **Painters and paintings.**
 - The 10 painters of `src/configs/painters.yaml`. **To check first:** `huggan/wikiart` names only 129 artists (the others
@@ -154,7 +81,11 @@ manner of painting can lead to him.
   12 training paintings and 12 twins (fixed seed, written in the repository). The Sisley model is retrained with this split.
 - **Candidates:** the 240 paintings (10 painters × 24).
 
-**Models.** One Custom Diffusion model per painter, trained on his 12 paintings. The painter's name is never used: the
+**Models.** One Custom Diffusion model per painter on Stable Diffusion 1.4, trained on his 12 paintings. Settings validated
+on 18 December: batch 1 × 8 accumulation steps, learning rate 1e-5 with `--scale_lr` (i.e. 8e-5), 250 steps, no
+regularization images, training prompt "a picture in the style of <new1> art" (the paper's); weights loaded with
+`src/custom_diffusion.py` (`load_attn_procs` ignores them). Difference with the paper: it stops training at 125
+iterations. The painter's name is never used: the
 model learns an invented word, `<new1>`, from the 12 paintings, so that the prompt does not call on what Stable Diffusion
 already knows under the painter's name. (It cannot be excluded that Stable Diffusion has already seen these paintings:
 see the outlook.)
@@ -193,48 +124,137 @@ paintings from most to least similar (cosine similarity).
     the split. The source level of a painter's own model is read against this value. (This replaces condition B.)
 - **Uncertainty:** 95 % bootstrap confidence intervals, resampling painters, then prompts within painters (the 4 images
   of a prompt, and the images of a painter, are not independent).
-- **Key comparison:** for each descriptor, the painter level on things that are in the paintings against things that are
-  not. A large drop means the descriptor relies on what is represented.
 
 **Visual check.** Blind judgment by both of us on a sample (2 images per prompt and painter, 240 images): is the object
 there, has a landscape of the painter taken over, is the brushwork there? Agreement reported. Measures are also given
 without the images where a landscape took over.
 
-**Reading.**
+**Reading the source level.**
 
 | If we observe… | Conclusion |
 | --- | --- |
-| CLIP, DINO, ViT drop sharply on things absent from the paintings, style descriptors do not | generalist descriptors rely mostly on what is represented |
-| Style descriptors confuse close painters (painter level) | their notion of style is too coarse: a real limitation |
-| Style descriptors near 0.5 at the source level | expected: style similarity cannot find the works |
-| A descriptor above 0.5 at the source level, and above the control with other models | it captures something of the training paintings themselves |
-| A descriptor above 0.5 at the source level, but not above the control | bias of the split, no conclusion |
-| Many objects replaced by landscapes (visual check) | the drop is underestimated; use the judged subsample |
+| Near 0.5 | the descriptor does not find the works, whatever it finds of the painter |
+| Above 0.5, and above the control with the other models | it captures something of the training paintings themselves |
+| Above 0.5, but not above the control | bias of the split, no conclusion |
 
 **Removed on 21 December.** The base model with the painter's name ("in the style of Alfred Sisley", condition B of the
 prerequisite test). It was meant to separate "looks like Sisley" from "comes from our 12 paintings", but Stable Diffusion
 may have seen our WikiArt paintings during its own training, so it does not separate them cleanly. The source-level
 control is now the one with the other models.
 
+## Step 1. Attribution scores are low for painters, and why
+
+**Reference numbers (paper, Table 4, Artchive, pretrained features, Recall@10 / mAP).**
+
+| Descriptor | ChatGPT prompts | Object prompts | Change of Recall@10 |
+| --- | --- | --- | --- |
+| ViT | 0.238 / 0.210 | 0.184 / 0.161 | −23 % |
+| CLIP | 0.234 / 0.198 | 0.175 / 0.144 | −25 % |
+| DINO | 0.211 / 0.181 | 0.162 / 0.136 | −23 % |
+| MoCo | 0.198 / 0.164 | 0.152 / 0.125 | −23 % |
+| SSCD | 0.171 / 0.142 | 0.140 / 0.115 | −18 % |
+| ALADIN (style) | 0.167 / 0.133 | 0.153 / 0.124 | −8 % |
+
+- Best after tuning (learned mapper): CLIP trained on style models, 0.325 / 0.307 (ChatGPT), 0.251 / 0.228 (object).
+- Object models, for comparison: pretrained DINO reaches 0.851 Recall@10 (ImageNet-Unseen, ChatGPT prompts).
+- **The two prompt types of the paper** (section 3.3, appendix A), identical for all artists:
+  "ChatGPT prompts" are painting captions followed by "in the style of V* art" ("The magic of the forest in the style
+  of V* art"); "object prompts" are "A painting of <object> in the style of V* art", with objects "that can appear on
+  a design, poster, or painting" (flowers and rivers are the two examples given). 10 prompts of each type are held out
+  for the test; the list of the 10 test objects is in supplementary files, not in the PDF nor in the released code.
+- **What this table does and does not show.** On Artchive, every descriptor scores lower on object prompts, the style
+  descriptor ALADIN least (−8 % against −23 to −25 % for ViT, CLIP, DINO). But on the other style test set of the paper
+  (BAM-FG, Table 3) every descriptor scores **higher** on object prompts (CLIP 0.170 → 0.225, DINO 0.184 → 0.239,
+  ViT 0.215 → 0.278, ALADIN 0.155 → 0.259). In both tables ALADIN is the descriptor that fares best on object prompts
+  relative to ChatGPT prompts. This is compatible with our hypothesis, but it is **not evidence**: the paper's object
+  prompts are not chosen with respect to what each painter paints. Step 1B is the controlled version.
+
+**Descriptors.**
+
+| Family | Descriptor | Remarks |
+| --- | --- | --- |
+| Generalist | CLIP | the paper says ViT-B/16; the released code loads **ViT-B/32** (`models/clip_model.py`). 1A uses the authors' code unchanged and tells which one reproduces Table 4; 1B uses that one. The prerequisite test used ViT-B/16 |
+| Generalist | DINO ViT-B/16 | `torch.hub`, as in the authors' code |
+| Generalist | Supervised ViT-B/16 | `timm` `vit_base_patch16_384`, input 384, as in the authors' code. First on Artchive among pretrained features |
+| Style | VGG Gram matrices (Gatys et al. 2016), `src/features.py` | classic texture descriptor; 174,560 dimensions per image, so only for small candidate sets. Light variant: channel means and standard deviations, 1,920 dimensions (near-identical results in the prerequisite test) |
+| Style | CSD ViT-L (Somepalli et al. 2024), weights `tomg-group-umd/CSD-ViT-L` | recent style descriptor, fine-tuned from CLIP on LAION-Styles (511,921 web images with artist, medium and movement tags taken from captions). WikiArt is used by its authors for evaluation only, not for training. Reproductions of famous paintings, tagged with the painter's name, are probably in LAION-Styles whatever the source we take them from: a possible advantage at the painter level, none at the source level. Same remark for CLIP. To state in the report; compare famous and lesser-known painters |
+| Style | ALADIN (Ruta et al. 2021) | in the paper (Recall@10): last of six on Artchive with ChatGPT prompts, fourth with object prompts. Not in the authors' released code, no public code found: **cited, not rerun** |
+
+### Question 1. Are the works retrieved? Reproduction on the paper's data (Artchive)
+
+**Goal:** make sure our code gives the paper's numbers before using it on our data.
+
+- **Data:** the authors' Artchive test set (`dataset/json/test_artchive.json`): 255 models, 3,081 training paintings,
+  40 images from ChatGPT prompts and 40 from object prompts per model (20,400 images). Nothing to train or generate.
+  **To check first:** size of the archive of generated images, and disk space on Kaggle (the 17.5 GB archive of training
+  images did not fit in `/kaggle/working` on 18 December).
+- **Setting 1, exactly as in the paper:** the authors' `eval.py`: for each query, candidates = 1M LAION images + the
+  training paintings of the query's model. Recall@10 and mAP, compared with Table 4 (pretrained rows).
+  **Success: within a few points.** The authors' script runs DINO, CLIP, MoCo, ViT and SSCD; the LAION feature archive
+  (13.4 GB) matches the size of these five (**to check when unpacking**). Then with the authors' mapper weights
+  (`weights/mapper/<model>_tuned.pth`; a second archive contains the variants trained on objects only and on styles only).
+- **Setting 2, paintings only (ours):** candidates = the 3,081 training paintings of all Artchive models. Here the
+  paintings of other artists are the distractors. CLIP, DINO, ViT, CSD, and texture in its light variant
+  (full Gram matrices of 23,481 images do not fit in memory). Same kind of setting as 1B.
+- Every measure separately for ChatGPT prompts and object prompts.
+
+What Q1 shows and does not show: low scores for painters, with random web images as distractors. It does not say
+whether a method separates the training paintings from other paintings by the same painter (Q4).
+
+### Question 2. Do generalist descriptors rely on what is represented?
+
+- **Hypothesis:** CLIP, DINO and ViT have an incomplete criterion. What is represented is a legitimate clue (Sisley does
+  paint rivers), but they rely on it too much.
+- **Test:** for each descriptor, the painter level on the images of things present in the painter's paintings (a river
+  for Sisley) against the images of things absent from the 240 paintings (a teapot). With the river, what is represented
+  and the manner both lead to Sisley. With the teapot, only the manner can.
+- **Reading:** a large drop means the descriptor relies on what is represented. No drop means it already captures the
+  manner, and a separate style descriptor is less needed.
+- **Hint from the prerequisite test (one painter, 60 candidates):** CLIP 0.69 → 0.46, DINO 0.74 → 0.55.
+- The style descriptors go through the same test (Q3).
+
 ## Step 2. A measure of style
 
-- **Question:** does a style descriptor (Gram, CSD) retrieve the right painter, especially on things absent from his
-  paintings and between close painters?
-- **Measures:** painter level, painter confusion matrix (`painter_confusion` in `src/metrics.py`).
-- Context: in the benchmark of the CSD paper (retrieving paintings by the same artist on WikiArt), VGG Gram matrices rank
-  below DINO and CLIP. Consistent with the prerequisite test.
+### Question 3. Do style descriptors retrieve the style?
 
-## Step 3. Combine, and learn: the paper's mapper, reimplemented and extended
+- **Descriptors:** VGG Gram matrices (texture: a fixed formula, never trained on artists, position of the patterns
+  discarded, hence explainable by construction) and CSD (trained to bring together images by the same artist: we know
+  what it was trained for, not what it looks at).
+- **Test 1, the painter:** painter level on the images of things absent from the paintings, all 24 paintings of the
+  painter counting as correct (twins included). Only the manner can lead to the painter. Compared with the same
+  descriptor on things present: a style descriptor should not drop.
+- **Test 2, how fine:** painter confusion matrix (`painter_confusion` in `src/metrics.py`). Are close painters (Sisley,
+  Monet, Pissarro) confused more often than distant ones (Degas, Caillebotte)?
+- **Reading:** a style descriptor that finds the painter retrieves a style, not the works: all 24 paintings of the
+  painter share it.
+- **Hints:** in the prerequisite test, texture hardly recognized Sisley among impressionists (0.50 to 0.54, chance 0.40).
+  In the benchmark of the CSD paper (same artist retrieval on WikiArt), VGG Gram matrices rank below DINO and CLIP.
+  A negative result for texture and a better one for CSD is possible, and is a result to show.
 
-**Question.** Combining content (DINO, CLIP) and texture, and learning the combination as the paper does, do we
-recognize the painter **and** find the works?
+## Step 3. Combine, and learn
 
-**3a. Hand-made combinations.** The prerequisite test suggests the opposite of our first idea: DINO and CLIP are better
-at the painter level, texture possibly at the source level (to confirm in step 1 with the control). Hence:
-- two stages: DINO selects the painter, then texture ranks that painter's paintings (and the reverse order, for comparison);
-- weighted sum of the similarities.
+### Question 4. Does a combination retrieve the works?
 
-**3b. The paper's learned mapper, reimplemented.** The paper learns two affine maps (weight and bias; one for real
+**Two tasks.** Retrieving the works means (1) finding the right painter, (2) among his paintings, finding those that
+were used. A generalist descriptor helps with (1) when the subject is in the paintings; a style descriptor helps with (1)
+whatever the subject. For (2), the only candidate so far is texture (prerequisite test, to confirm with the control).
+
+**Headline measure:** Recall@10 and mAP with the 12 training paintings as correct answers among the 240. Reading scale
+for Recall@10: chance 0.04; right painter but paintings at random 0.42 (5 training paintings expected among 10 of his
+24); perfect 0.83 (10 of 12). Then the two levels, to see which task improved.
+
+**Five pairs, fixed in advance** (all reported, to avoid keeping the one that wins by chance with 10 painters):
+DINO + Gram, DINO + CSD, CLIP + Gram, CLIP + CSD, CSD + Gram.
+
+**Hand-made combinations.**
+- Two stages: the first descriptor selects the painter (majority among its top 10), the second ranks the paintings: the
+  selected painter's 24 paintings first, then the others. Both orders are tested.
+  Note: two stages do not change the order among a painter's own paintings, so the source level is that of the second
+  descriptor alone. Two stages can only improve the painter level, hence Recall@10 and mAP.
+- Weighted sum of the two similarities, the weight chosen on 9 painters and tested on the 10th. It can change the
+  source level.
+
+**Learned combination: the paper's mapper, reimplemented.** The paper learns two affine maps (weight and bias; one for real
 images, one for generated images) on top of a frozen encoder, initialized to the identity with zero bias, outputs
 L2-normalized (`LinearProbe` in the authors' `networks.py`; section 4.2 and appendix C.1 of the paper):
 - contrastive loss (NT-Xent, temperature 1) on (training image, generated image) pairs, negatives = training images of
@@ -251,11 +271,19 @@ training set** (the README announces the training set "in the near future"). Tra
   large for a linear layer unless reduced by PCA), and on the concatenation content + texture.
 - **Evaluation without leakage:** leave-one-painter-out (train on 9 painters, test on the 10th, 10 folds), painter level
   and source level, with bootstrap confidence intervals.
-- **Reference:** the authors' released mapper weights applied to our data and in step 1A.
+- **Reference:** the authors' released mapper weights applied to our data and in question 1.
 - **Cost (measured on 19 December with dummy features, 2 CPU cores):** 500 training steps take 3 s (512 dimensions),
   5 s (768) and 30 s (1,920). Negligible: the features are already computed for the other steps.
 
-**Measures.** Painter level and source level, with the twins and the controls of step 1, for every method of steps 2 and 3.
+**Prediction, written before the results:** generalist + texture wins on things present in the paintings, CSD + texture
+on things absent. This would tie Q4 to Q2. The pair that does not depend on the subject matters most for copyright:
+one does not choose what users ask the model.
+
+**Success criterion:** a combination is useful if it beats the best single descriptor on the headline measure, and its
+source level is above the control with the other models.
+
+**Both outcomes are results:** either a combination retrieves the works, or even what is represented and the manner
+together do not: looking alike is not having been used (outlook).
 
 ## Outlook
 
@@ -281,9 +309,9 @@ The steps follow each other in the reasoning, not in the computation: they are t
 
 | Block | Content | Depends on |
 | --- | --- | --- |
-| A. Data and generation | WikiArt (paintings, random split), Custom Diffusion training, pilot, images | nothing |
+| A. Data and generation (Q2 to Q4) | WikiArt (paintings, random split), Custom Diffusion training, pilot, images | nothing |
 | B. Methods and measures | features (CLIP, DINO, ViT, texture, CSD, combinations) and measures, tested on images already generated | nothing |
-| C. Reproduction | Artchive with the authors' code and LAION features, comparison with Table 4, authors' mapper weights | nothing |
+| C. Reproduction (Q1) | Artchive with the authors' code and LAION features, comparison with Table 4, authors' mapper weights | nothing |
 | B'. Mapper | reimplementation of the learned mapper, leave-one-painter-out training and evaluation | features from B |
 | D. Analysis and poster | reading the table, figures, poster | A, B, C |
 
