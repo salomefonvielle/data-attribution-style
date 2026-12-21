@@ -67,9 +67,12 @@ Reading of the sheets by eye, not a measure. The blind check by both of us is st
   and Pirosmani (336), the name images of the 20 painters (1,120), the images without style (112).
 - Every model loads its 32 weight tensors. One training of 250 steps takes about 7 minutes, 1,000 steps about 27.
 - The catch-up run used the corrected notebook (second worker started 90 seconds after the first): both trainings went
-  through at the first attempt. This supports the explanation by a simultaneous start; the training logs of the two
-  failed jobs (`logs/train_monet_A_250.log`, `logs/train_van_gogh_A_250.log` in the outputs of parts 1 and 2) have not
-  been read yet.
+  through at the first attempt.
+- Cause, read in `logs/train_monet_A_250.log` (output of part 1, 21 December evening): `accelerate launch` opens a local
+  port (29500) when it starts, even for one process on one GPU, and the two trainings started at the same second asked
+  for the same port (`address already in use`). The training itself never began. Each training runs as one process on
+  one GPU, so the models are not affected. The log of the Van Gogh job (part 2) has not been opened; the symptom is the
+  same.
 - The two caught-up models were trained and sampled in a separate session with the same code, seeds and settings.
 - Overview sheet of part 1, by eye: all models give usable images; for a given prompt the composition is close from one
   painter to the next (same seeds); with a painter's model the painter's subjects come along (Cassatt's "landscape" is a
