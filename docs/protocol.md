@@ -113,6 +113,15 @@ mostly a bias of the split; nothing is assumed.
 ones. **Success:** a combination beats the best single descriptor on Recall@10, with a positive effect of training.
 Either outcome is a result: a combination finds the works, or looking alike is not having been used.
 
+**Added on 21 December, 22:15, after the results of the mapper and before running this test (notebook 10).** In the fair
+test of the mapper (candidates never seen), the paper's loss helps CLIP find the painter but halves the effect of
+training for CSD and SSCD. In that loss almost every wrong answer is a painting of another painter. Change: add a second
+term where, for each generated image of model A of a painter, the 12 paintings of lot A are the right answers and the 12
+of lot B the wrong ones (and the reverse for model B); softmax over the 24 paintings, temperature 0.1, weight 1. Same
+fair test, descriptors CSD, SSCD, DINO, CLIP ViT-B/32, and CSD + SSCD. **Success, for CSD:** the effect of training is
+above that of CSD as it is (0.106), the 95 % interval of the difference above 0, and Recall@10 not lower by more than
+0.02. Variants reported: the paper's loss alone (must give back notebook 08) and the new term alone.
+
 ## Side experiments
 
 - **How much training (3 painters fixed in advance: Sisley, Rembrandt, Pirosmani):** model A trained 125 steps (as the
