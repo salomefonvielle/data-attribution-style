@@ -54,3 +54,24 @@ Reading of the sheets by eye, not a measure. The blind check by both of us is st
   the end of the log of each failed training. A `jobs` mode runs an explicit list of jobs.
 - Catch-up notebook `DL_05_generate_part3_catchup` (the two missing models) is ready and waits for a free GPU session:
   Kaggle allows two at a time.
+
+## Full run, result (evening of 21 December)
+
+| Notebook | Time | Images | Failed jobs |
+| --- | --- | --- | --- |
+| `DL_05_generate_part1` | 3 h 42 | 1,848 | 1 (Monet lot A, first job of GPU 0) |
+| `DL_05_generate_part2` | 3 h 54 | 1,848 | 1 (Van Gogh lot A, first job of GPU 0) |
+| `DL_05_generate_part3_catchup` | 19 min | 112 | 0 |
+
+- Total: 3,808 images, as planned: 40 models at 250 steps (2,240), 6 models at 125 and 1,000 steps for Sisley, Rembrandt
+  and Pirosmani (336), the name images of the 20 painters (1,120), the images without style (112).
+- Every model loads its 32 weight tensors. One training of 250 steps takes about 7 minutes, 1,000 steps about 27.
+- The catch-up run used the corrected notebook (second worker started 90 seconds after the first): both trainings went
+  through at the first attempt. This supports the explanation by a simultaneous start; the training logs of the two
+  failed jobs (`logs/train_monet_A_250.log`, `logs/train_van_gogh_A_250.log` in the outputs of parts 1 and 2) have not
+  been read yet.
+- The two caught-up models were trained and sampled in a separate session with the same code, seeds and settings.
+- Overview sheet of part 1, by eye: all models give usable images; for a given prompt the composition is close from one
+  painter to the next (same seeds); with a painter's model the painter's subjects come along (Cassatt's "landscape" is a
+  woman with a hat in a field); the two models of a painter give different images.
+- GPU quota used on 21 December: about 8.5 hours (18 hours left for the week).
