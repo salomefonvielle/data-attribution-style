@@ -83,6 +83,12 @@ absent, with the painter's manner (his model) or without any style (base model).
 **Learned style descriptor (CSD).** Same cells: a style descriptor should react to the manner, not to the subject.
 Then the painter confusion matrix: are close painters (Sisley, Monet, Pissarro) confused more than distant ones?
 
+**Copy-detection descriptor (SSCD, Pizzi et al. 2022).** Built to tell whether an image is a copy of another one, so it
+looks for the trace of a particular image rather than for a style. It is one of the paper's descriptors (the weakest of
+its Table 4 on Artchive). Added on 21 December, after the images were generated and looked at but before any measure,
+because the trace of a lot of 12 paintings looked weak. It joins the single descriptors; the five pairs of step 3 are
+unchanged.
+
 **Do they find the works?** Source level and effect of training, for each descriptor.
 
 ## Step 3. Texture and combinations
