@@ -51,7 +51,11 @@ enough: one has to find the works that were used.
 really painted and things he never painted, and we check whether attribution methods still find the painter, and his
 training paintings, when only the manner of painting can lead to him.
 
-**Why.** The paper finds that attribution works well for objects but badly for painters' styles (Table 4 below).
+**Why.** The paper measures whether a method retrieves the **exact training paintings** of a model, among the
+training images of all models and 1M LAION images. For models trained on a painter, this works much worse than for
+models trained on an object (Table 4 below). The paper's measure does not say why: a wrong answer can be a painting in
+the wrong style, or a painting in the right style that was not used for training. Our two levels (painter, source)
+separate these two cases.
 Our hypothesis: the descriptors used in the paper mostly look at **what is represented**, and only a little at **how it
 is painted**. A river painted by Sisley looks like Sisley's rivers; a teapot painted like Sisley shares nothing with his
 paintings except the manner.
@@ -78,8 +82,12 @@ paintings except the manner.
 
 Best after tuning: CLIP trained on style models, 0.325 / 0.307 (ChatGPT prompts), 0.251 / 0.228 (object prompts).
 For comparison, object-centric models reach about 0.85 Recall@10 with pretrained DINO (ImageNet-Unseen).
-Generalist descriptors lose about a quarter of their Recall@10 from ChatGPT prompts to object prompts, the style
-descriptor ALADIN only 8 %. The authors do not comment on it; step 1 tests it in a controlled way.
+The two prompt types of the paper (Section 3.3 and Table 1) are the same for all artists: "ChatGPT prompts" are painting
+captions written by ChatGPT ("The magic of the forest in the style of V* art"); "object prompts" name one concrete
+object from a list of 40, which includes things painters do paint ("A picture of [flowers, rivers…] in the style of
+V* art"). From the first to the second, generalist descriptors lose about a quarter of their Recall@10, ALADIN only 8 %.
+This is a hint that generalist descriptors depend on content, but not a clean test: the object prompts are not chosen
+to avoid the painters' subjects. 1B is the clean version of this test.
 
 **Descriptors.**
 
