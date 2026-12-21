@@ -27,9 +27,9 @@ painters:
   - {key: pirosmani,   name: Niko Pirosmani,        wikiart: niko-pirosmani,        group: other,         fame: lesser_known, in_artchive: no}
   - {key: roerich,     name: Nicholas Roerich,      wikiart: nicholas-roerich,      group: other,         fame: lesser_known, in_artchive: no}
   - {key: saryan,      name: Martiros Saryan,       wikiart: martiros-saryan,       group: other,         fame: lesser_known, in_artchive: no}
-  - {key: vallotton,   name: Felix Vallotton,       wikiart: felix-vallotton,       group: other,         fame: lesser_known, in_artchive: no}
+  - {key: konchalovsky, name: Pyotr Konchalovsky,   wikiart: pyotr-konchalovsky,    group: other,         fame: lesser_known, in_artchive: no}   # replaces Vallotton (mostly black woodcuts in WikiArt); to confirm on the sheets
   - {key: hodler,      name: Ferdinand Hodler,      wikiart: ferdinand-hodler,      group: other,         fame: lesser_known, in_artchive: no}
 
 # Backup painters, collected in the same pass (notebooks/03_collect_paintings.ipynb):
 # impressionist: Childe Hassam, Eugene Boudin, Henri Martin, John Henry Twachtman;
-# other: Paul Cezanne, William Turner, Canaletto, Boris Kustodiev, Pyotr Konchalovsky.
+# other: Paul Cezanne, William Turner, Canaletto, Boris Kustodiev (half drawings), Felix Vallotton (dropped).
