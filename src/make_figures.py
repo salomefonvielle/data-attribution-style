@@ -1,6 +1,6 @@
 """Figures from the tables written by notebooks 07 (evaluation) and 08 (mapper).
 
-    python src/make_figures.py results/tables docs/figures
+    python src/make_figures.py results/tables results/figures
 
 Every figure is drawn from one csv table and nothing else. A figure whose table is missing is skipped and reported.
 Values written `estimate [low, high]` are an estimate with its 95 % bootstrap interval (see docs/protocol.md).
@@ -157,32 +157,34 @@ def fig_training_length(T, out, keep=('csd', 'sscd', 'dino', 'clip_b32')):
         ax.vlines(x + dx, v[:, 1], v[:, 2], color=color, lw=1.5, zorder=2)
         ax.plot(x + dx, v[:, 0], color=color, lw=2, marker='o', ms=6, mec='white', mew=1, zorder=3, label=NAME.get(d, d))
     ax.axhline(0, color=INK2, lw=1, ls=(0, (3, 3)))
-    ax.set_xticks(x); ax.set_xticklabels([f'{s} steps' for s in steps]); ax.tick_params(length=0)
+    ax.set_xticks(x); ax.set_xticklabels([f'{s} steps' for s in steps]); ax.tick_params(length=0); ax.set_xlim(-0.3, len(steps) - 0.7)
     ax.grid(axis='y', color=GRID, lw=0.8); ax.set_axisbelow(True)
     ax.set_ylabel('effect of training'); ax.set_title('Longer training, three painters (wide intervals)')
-    ax.legend(loc='upper left', ncol=2, handletextpad=0.4)
+    ax.legend(loc='upper center', bbox_to_anchor=(0.5, -0.12), ncol=4, handletextpad=0.4, columnspacing=1.2)
     fig.savefig(out); plt.close(fig)
 
 
 def fig_mapper_unseen(T, out):
-    fig_mapper(T, out, file='mapper_unseen_candidates.csv', recall_title='Recall@10, 96 candidates never seen by the mapper (chance 0.10)')
+    fig_mapper(T, out, file='mapper_unseen_candidates.csv', title='Learned mapper, tested on 96 paintings it has never seen (5 folds of 4 painters)', recall_title='Recall@10 (chance 0.10)')
 
 
-def fig_mapper(T, out, file='mapper.csv', recall_title='Recall@10, 480 candidates (456 seen by the mapper)'):
+def fig_mapper(T, out, file='mapper.csv', title='Learned mapper, leave one painter out: 480 candidates, 456 of them seen in training',
+               recall_title='Recall@10 (chance 0.02)'):
     df = pd.read_csv(f'{T}/{file}')
     sets = list(dict.fromkeys(df.features))
     methods = [m for m in ['raw', 'mapper, temperature 1.0', 'mapper, temperature 0.1'] if m in set(df.method)]
     label = {'raw': 'descriptor as it is', 'mapper, temperature 1.0': "learned mapper, the paper's setting (temperature 1)",
              'mapper, temperature 0.1': 'learned mapper, temperature 0.1'}
-    fig, axes = plt.subplots(1, 2, figsize=(9.4, 0.5 * len(sets) + 1.4), sharey=True)
-    for ax, col, title, ref in [(axes[0], 'recall10', recall_title, None),
+    fig, axes = plt.subplots(1, 2, figsize=(9.4, 0.5 * len(sets) + 1.7), sharey=True)
+    fig.suptitle(title, x=0.125, ha='left', fontsize=10, fontweight='bold', y=1.0)
+    for ax, col, sub, ref in [(axes[0], 'recall10', recall_title, None),
                                 (axes[1], 'effect_of_training', 'Effect of training', 0)]:
         series = []
         for m, color in zip(methods, [BLUE, ORANGE, AQUA]):
             d = df[df.method == m].set_index('features')
             series.append((label[m], color, [d.loc[s, col] if s in d.index else 'nan' for s in sets]))
         dots(ax, [nice(s) for s in sets], series, ref=ref)
-        ax.set_title(title, fontsize=9.5)
+        ax.set_title(sub, fontsize=9.5, fontweight='normal')
     axes[0].set_xlim(left=0)
     fig.subplots_adjust(wspace=0.08)
     axes[0].legend(loc='upper left', bbox_to_anchor=(0, -0.1 - 0.25 / len(sets)), ncol=1, handletextpad=0.2)
@@ -208,4 +210,4 @@ def main(tables, out):
 
 
 if __name__ == '__main__':
-    main(*(sys.argv[1:3] if len(sys.argv) >= 3 else ['results/tables', 'docs/figures']))
+    main(*(sys.argv[1:3] if len(sys.argv) >= 3 else ['results/tables', 'results/figures']))
