@@ -43,3 +43,14 @@ Reading of the sheets by eye, not a measure. The blind check by both of us is st
   notebook, about 8 hours of GPU quota.
 - Change made after the pilot, not tested before the full run: the GPU memory is released before each training, because a
   worker now trains several models in a row.
+
+## Full run, check after 40 minutes
+
+- Both notebooks run. The memory release works: each worker trains its second and third models (32 tensors each time).
+- In both notebooks the first job of GPU 0 failed during its first minute (Monet lot A, Van Gogh lot A), while the first
+  job of GPU 1, started at the same second, went through. In the pilot the two workers did not start a training at the
+  same time. The training log is saved in the output of each notebook and is to be read when the runs end.
+- Notebook 05 now starts the second worker 90 seconds after the first, tries a failed training a second time, and prints
+  the end of the log of each failed training. A `jobs` mode runs an explicit list of jobs.
+- Catch-up notebook `DL_05_generate_part3_catchup` (the two missing models) is ready and waits for a free GPU session:
+  Kaggle allows two at a time.
