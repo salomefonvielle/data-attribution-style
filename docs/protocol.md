@@ -99,9 +99,13 @@ same tests as the others. On Sisley it did not detect the manner, and its appare
 mostly a bias of the split; nothing is assumed.
 
 **Combinations.** Five pairs fixed in advance: DINO + texture, DINO + CSD, CLIP + texture, CLIP + CSD, CSD + texture.
-- Two stages: one descriptor selects the painter, the other ranks his paintings (both orders). This can only improve the
-  painter level.
-- Weighted sum, the weight chosen on 19 painters and tested on the 20th.
+- Two stages: one descriptor orders the painters (mean similarity of each painter's 5 most similar paintings; 5 fixed
+  before any result), the other ranks the paintings of each painter (both orders). The order within a painter, hence
+  the effect of training, is that of the second descriptor.
+- Weighted sum of the standardized similarities, the weight (0 to 1 by steps of 0.1) chosen on 19 painters for the best
+  Recall@10 and tested on the 20th.
+- CLIP in the pairs is ViT-B/32, the model of the authors' code, until the reproduction says which one matches the
+  paper's table; the texture is the Gram version.
 - Learned: the paper's mapper, reimplemented (the training code is not released). Trained on the paper's Artchive test
   set without our painters and tested on ours; and trained on our painters, leaving one out.
 
