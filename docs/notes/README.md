@@ -2,6 +2,7 @@
 
 | Note | Content |
 | --- | --- |
+| [results_2026-12-21.md](results_2026-12-21.md) | Results on our 20 painters with intervals: effect of training, subject and manner, fame, pairs |
 | [first_look_2026-12-21.md](first_look_2026-12-21.md) | First table of numbers for the eight descriptors, without intervals |
 | [pilot_sisley_2026-12-21.md](pilot_sisley_2026-12-21.md) | Pilot of the training and generation notebook, then the full run: timings, what the images show, decisions |
 | [paper_checked_2026-12-21.md](paper_checked_2026-12-21.md) | What the paper measures, its numbers and its code, checked line by line |
