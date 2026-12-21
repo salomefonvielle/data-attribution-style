@@ -121,7 +121,7 @@ manner of painting can lead to him.
 | Generalist | DINO ViT-B/16 | `torch.hub`, as in the authors' code |
 | Generalist | Supervised ViT-B/16 | `timm` `vit_base_patch16_384`, input 384, as in the authors' code. First on Artchive among pretrained features |
 | Style | VGG Gram matrices (Gatys et al. 2016), `src/features.py` | classic texture descriptor; 174,560 dimensions per image, so only for small candidate sets. Light variant: channel means and standard deviations, 1,920 dimensions (near-identical results in the prerequisite test) |
-| Style | CSD ViT-L (Somepalli et al. 2024), weights `tomg-group-umd/CSD-ViT-L` | recent style descriptor, fine-tuned from CLIP on LAION-Styles, evaluated by its authors on WikiArt: it may have seen paintings of our painters. To state in the report |
+| Style | CSD ViT-L (Somepalli et al. 2024), weights `tomg-group-umd/CSD-ViT-L` | recent style descriptor, fine-tuned from CLIP on LAION-Styles (511,921 web images with artist, medium and movement tags taken from captions). WikiArt is used by its authors for evaluation only, not for training. Reproductions of famous paintings, tagged with the painter's name, are probably in LAION-Styles whatever the source we take them from: a possible advantage at the painter level, none at the source level. Same remark for CLIP. To state in the report; compare famous and lesser-known painters |
 | Style | ALADIN (Ruta et al. 2021) | in the paper (Recall@10): last of six on Artchive with ChatGPT prompts, fourth with object prompts. Not in the authors' released code, no public code found: **cited, not rerun** |
 
 ### 1A. Check our pipeline on the paper's data (Artchive)
@@ -145,8 +145,11 @@ manner of painting can lead to him.
 ### 1B. The controlled experiment, on our impressionists
 
 **Painters and paintings.**
-- The 10 painters of `src/configs/painters.yaml` (check that WikiArt has at least 24 paintings for each; otherwise
-  replace, e.g. by Gustave Loiseau or Henri Lebasque).
+- The 10 painters of `src/configs/painters.yaml`. **To check first:** `huggan/wikiart` names only 129 artists (the others
+  are grouped as "Unknown Artist"); Sisley, Monet, Pissarro and Renoir are named (prerequisite test), the six others are
+  not verified. A painter without 24 named paintings is replaced or taken from another source.
+- Why WikiArt and not another source: the course asks for data not used in the paper (Artchive), and no source avoids
+  the fact that web-trained models (Stable Diffusion, CLIP, CSD) may have seen reproductions of famous paintings.
 - 24 paintings per painter, drawn at random among his WikiArt paintings, duplicates removed, then split at random into
   12 training paintings and 12 twins (fixed seed, written in the repository). The Sisley model is retrained with this split.
 - **Candidates:** the 240 paintings (10 painters × 24).
