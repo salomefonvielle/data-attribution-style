@@ -164,21 +164,25 @@ def fig_training_length(T, out, keep=('csd', 'sscd', 'dino', 'clip_b32')):
     fig.savefig(out); plt.close(fig)
 
 
-def fig_mapper(T, out):
-    df = pd.read_csv(f'{T}/mapper.csv')
+def fig_mapper_unseen(T, out):
+    fig_mapper(T, out, file='mapper_unseen_candidates.csv', recall_title='Recall@10, 96 candidates never seen by the mapper (chance 0.10)')
+
+
+def fig_mapper(T, out, file='mapper.csv', recall_title='Recall@10, 480 candidates (456 seen by the mapper)'):
+    df = pd.read_csv(f'{T}/{file}')
     sets = list(dict.fromkeys(df.features))
     methods = [m for m in ['raw', 'mapper, temperature 1.0', 'mapper, temperature 0.1'] if m in set(df.method)]
     label = {'raw': 'descriptor as it is', 'mapper, temperature 1.0': "learned mapper, the paper's setting (temperature 1)",
              'mapper, temperature 0.1': 'learned mapper, temperature 0.1'}
     fig, axes = plt.subplots(1, 2, figsize=(9.4, 0.5 * len(sets) + 1.4), sharey=True)
-    for ax, col, title, ref in [(axes[0], 'recall10', 'Recall@10 (painter never seen by the mapper)', None),
+    for ax, col, title, ref in [(axes[0], 'recall10', recall_title, None),
                                 (axes[1], 'effect_of_training', 'Effect of training', 0)]:
         series = []
         for m, color in zip(methods, [BLUE, ORANGE, AQUA]):
             d = df[df.method == m].set_index('features')
             series.append((label[m], color, [d.loc[s, col] if s in d.index else 'nan' for s in sets]))
         dots(ax, [nice(s) for s in sets], series, ref=ref)
-        ax.set_title(title)
+        ax.set_title(title, fontsize=9.5)
     axes[0].set_xlim(left=0)
     fig.subplots_adjust(wspace=0.08)
     axes[0].legend(loc='upper left', bbox_to_anchor=(0, -0.1 - 0.25 / len(sets)), ncol=1, handletextpad=0.2)
@@ -187,7 +191,8 @@ def fig_mapper(T, out):
 
 FIGURES = [('fig1_effect_of_training', fig_effect_of_training), ('fig2_represented_vs_manner', fig_represented_vs_manner),
            ('fig3_fame', fig_fame), ('fig4_recall', fig_recall), ('fig5_confusion_csd', fig_confusion),
-           ('fig6_training_length', fig_training_length), ('fig7_mapper', fig_mapper)]
+           ('fig6_training_length', fig_training_length), ('fig7_mapper', fig_mapper),
+           ('fig8_mapper_unseen_candidates', fig_mapper_unseen)]
 
 
 def main(tables, out):
