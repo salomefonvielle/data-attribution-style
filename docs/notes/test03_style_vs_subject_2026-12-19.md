@@ -48,12 +48,13 @@ Full table: Kaggle output `summary.csv` and `results_per_query.csv`.
    and typewriter keep the object with an impressionist touch. Object prompts are therefore not pure style: the
    intuition from figure 8 of the paper is confirmed. Before step 1, object images must be checked (blind judgment)
    or prompts adapted (for example "a close-up painting of X on a plain background").
-4. **Surprise at the source level: texture is the only method above chance.** On Sisley subjects it ranks training
-   paintings before twins in 79 % of cases with our model, 68 % with the name prompt, 53 % without style. The gap
+4. **Surprise at the source level: texture is the only method above chance.** On Sisley subjects, among the
+   Sisley paintings of its top 10, 79 % are training paintings with our model, 68 % with the name prompt, 53 % without
+   style (this is the measure defined above the table, not a ranking of all 24 Sisley paintings). The gap
    between A and B (0.79 against 0.68) may be an influence signal; the B score above 0.5 shows that the training
    paintings are also closer than the twins to any Sisley-like image (selection of the first 12 WikiArt paintings).
    CLIP and DINO are below 0.5 everywhere. To be confirmed on more painters, always with condition B as control.
-5. **Safety checker.** It blacked out 7 paintings (cat, chair) in condition A. For the main runs: disable it or change
+5. **Safety checker.** It blacked out 7 generated images (cat, chair) in condition A. For the main runs: disable it or change
    these prompts, and report it.
 
 ## Consequences for the protocol (to discuss)
@@ -63,3 +64,10 @@ Full table: Kaggle output `summary.csv` and `results_per_query.csv`.
 - The texture descriptor as it is does not separate close painters: either test other layers or patch-based Gram
   statistics, or report it as a negative result.
 - The source level becomes the most interesting result: keep the twins and condition B in the main experiment.
+
+## Update, 21 December
+
+- Condition B is dropped from the main experiment: Stable Diffusion may have seen the WikiArt paintings, so B does not
+  isolate our 12 paintings. The source-level control becomes the images of the other painters' models, and the split
+  between training paintings and twins becomes random (here: first 12 of the WikiArt stream against the next 12).
+- The source level of the main experiment uses all 24 paintings of the painter (see `docs/protocol.md`), not the top 10.

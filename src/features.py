@@ -70,7 +70,7 @@ def texture_features(paths: list[str], vgg, preprocess, mode: str = "meanstd",
     """Texture descriptors.
 
     mode = 'meanstd': per-channel mean and standard deviation (1,920 dimensions, light).
-    mode = 'gram':    full Gram matrices (about 350,000 dimensions, for small
+    mode = 'gram':    full Gram matrices, upper triangle (174,560 dimensions, for small
                       candidate sets only).
     """
     out = []

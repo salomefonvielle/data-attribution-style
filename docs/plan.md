@@ -45,7 +45,8 @@ Tick boxes as we go. S = Salomé, T = Téodora.
 
 ## Decisions to make together
 - **Candidate set for comparing methods.** The paper searches the source among one million
-  LAION images, whose CLIP and DINO features are provided. Texture features would require
+  LAION images plus the training images of the query's model. Features of these LAION images are provided
+  for the encoders of the authors' code (DINO, CLIP, MoCo, ViT, SSCD: to check when unpacking). Texture features would require
   downloading those images and recomputing everything: too heavy. Proposal:
   1. reproduction of CLIP and DINO with the million LAION images (as in the paper);
   2. comparison of CLIP, DINO, texture and mapper with **exemplars only** as candidates
