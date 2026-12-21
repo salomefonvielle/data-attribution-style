@@ -40,10 +40,10 @@ Consequences for us:
 | 1 | **Q1. Are the works retrieved?** | the paper's measures, with the authors' code | the paper's data (Artchive) |
 | 1 | **Q2. Do generalist descriptors rely on what is represented?** | painter level, things present in the paintings against things absent | ours |
 | 2 | **Q3. Do style descriptors retrieve the style?** | painter level on things absent; confusions between close and distant painters | ours |
-| 3 | **Q4. Does a combination retrieve the works?** | the 12 training paintings among the 240, and before the twins | ours |
+| 3 | **Q4. Does a combination retrieve the works?** | the 12 training paintings among the 480, and before the twins | ours |
 
 Q2, Q3 and Q4 are three readings of the same table (one row per generated image, one column per descriptor, ranks of
-the 240 paintings). Q3's style descriptors are justified by Q2: if generalist descriptors rely on what is represented, a
+the 480 paintings). Q3's style descriptors are justified by Q2: if generalist descriptors rely on what is represented, a
 descriptor of the manner is missing. Q4 is a hypothesis, not a consequence of Q2 and Q3: what is represented and the
 manner are both shared by the training paintings and the twins.
 
@@ -65,6 +65,21 @@ manner are both shared by the training paintings and the twins.
   - Source level **as measured in this test**: among the Sisley paintings of the top 10, share of training paintings
     (chance 0.5). On Sisley subjects, texture: 0.79 (A), 0.68 (B), 0.53 (C). CLIP and DINO: below 0.5 everywhere.
     This is a different measure from the one of step 1, and the split was not random.
+- **Re-analysis of 21 December** (per-image results, 95 % bootstrap intervals resampling prompts; only 4 subject
+  prompts, so the intervals are indicative):
+  - the drop from Sisley subjects to objects is confirmed for CLIP (0.22, interval 0.06 to 0.38) and DINO (0.19,
+    0.06 to 0.34), and absent for texture (−0.04, −0.18 to 0.12);
+  - **what is represented is enough for the generalist descriptors:** on images of Sisley's subjects *without any
+    style* (condition C), DINO gives 0.57 and CLIP 0.48 of Sisley paintings, against 0.28 and 0.12 on objects;
+  - **they also react to the manner:** on objects, CLIP goes from 0.12 (no style) to 0.33 (name) and 0.46 (our model),
+    part of which is due to landscapes replacing the object;
+  - **texture does not react to Sisley's manner:** 0.50 to 0.54 with our model against 0.44 to 0.50 without any style;
+  - **the source-level result is mostly a bias of the split.** With the base model and the painter's name (never
+    trained on our 12 paintings), texture already gives 0.68 on subjects and 0.62 on objects (intervals above 0.5),
+    and DINO is below 0.5 in every condition (0.26 to 0.42). The part due to our training is the difference between
+    our model and the base model with the name, same prompts and seeds: texture +0.11 (0.05 to 0.17) on the 4 subject
+    prompts and about −0.04 on objects; DINO +0.05 (0.02 to 0.09); CLIP +0.03 (−0.01 to 0.05).
+    **Texture is therefore not established as the descriptor that finds the works.**
 - Blind visual judgment still to do.
 - Note: the October run (`DL_custom_diffusion_sisley`) used `load_attn_procs` and an unscaled learning rate:
   its images do not reflect the trained weights and are not used.
@@ -72,75 +87,86 @@ manner are both shared by the training paintings and the twins.
 ## Our data and measures (questions 2, 3 and 4)
 
 **Painters and paintings.**
-- The 10 painters of `src/configs/painters.yaml`. **To check first:** `huggan/wikiart` names only 129 artists (the others
-  are grouped as "Unknown Artist"); Sisley, Monet, Pissarro and Renoir are named (prerequisite test), the six others are
-  not verified. A painter without 24 named paintings is replaced or taken from another source.
+- 20 painters (`src/configs/painters.yaml`), four groups of five: impressionists / other styles × famous / lesser known.
+  "Famous" is our estimate; it is measured (below). All are among the 128 artists named in `huggan/wikiart`
+  (Bazille, Guillaumin and Gonzalès, of the first list, are not).
 - Why WikiArt and not another source: the course asks for data not used in the paper (Artchive), and no source avoids
   the fact that web-trained models (Stable Diffusion, CLIP, CSD) may have seen reproductions of famous paintings.
-- 24 paintings per painter, drawn at random among his WikiArt paintings, duplicates removed, then split at random into
-  12 training paintings and 12 twins (fixed seed, written in the repository). The Sisley model is retrained with this split.
-- **Candidates:** the 240 paintings (10 painters × 24).
+- 24 paintings per painter, drawn at random among his WikiArt paintings (sketches, studies and nudes excluded,
+  duplicates removed), then split at random into two halves of 12: the **training paintings** and the **twins**
+  (fixed seed, `notebooks/03_collect_paintings.ipynb`).
+- **Candidates:** the 480 paintings (20 painters × 24). Every descriptor sees the same 512 × 512 centre crop of each
+  painting, the one used for training.
 
-**Models.** One Custom Diffusion model per painter on Stable Diffusion 1.4, trained on his 12 paintings. Settings validated
-on 18 December: batch 1 × 8 accumulation steps, learning rate 1e-5 with `--scale_lr` (i.e. 8e-5), 250 steps, no
+**Models.** One Custom Diffusion model per painter on Stable Diffusion 1.4, trained on his 12 training paintings. Settings
+validated on 18 December: batch 1 × 8 accumulation steps, learning rate 1e-5 with `--scale_lr` (i.e. 8e-5), 250 steps, no
 regularization images, training prompt "a picture in the style of <new1> art" (the paper's); weights loaded with
 `src/custom_diffusion.py` (`load_attn_procs` ignores them). Difference with the paper: it stops training at 125
-iterations. The painter's name is never used: the
-model learns an invented word, `<new1>`, from the 12 paintings, so that the prompt does not call on what Stable Diffusion
-already knows under the painter's name. (It cannot be excluded that Stable Diffusion has already seen these paintings:
-see the outlook.)
+iterations. The painter's name is never used: the model learns an invented word, `<new1>`.
 
-**Generated images (480 + 48).**
-- For each painter, with his model, 12 prompts × 4 images, same seeds for all painters:
-  - **4 things that are in his paintings**, chosen per painter from his 24 paintings (a river with boats, a village
-    street for Sisley): "a painting of X in the style of <new1> art" (the template of the paper and of the prerequisite test);
-  - **8 things that are in none of the 240 paintings**: "a close-up painting of X on a plain background in the style of
-    <new1> art". Proposed list, **to confirm**: bicycle, clock, teapot, typewriter, car, telephone, robot, airplane.
-    Cat, chair and guitar of the prerequisite test are dropped: Renoir painted cats and guitar players, chairs appear in
-    interiors, and the safety checker blacked out cat and chair images. Each object is checked against the 240 paintings.
-  - 48 images per painter, 480 in total.
+**Prompts.** 12 per painter:
+- **4 things present in his paintings**, chosen per painter: "a painting of X in the style of <new1> art". Rule: each
+  thing must be visible in at least 2 training paintings **and** 2 twins, so that what is represented does not favour
+  one half;
+- **8 things absent from the 480 paintings**: "a close-up painting of X on a plain background in the style of <new1> art".
+  Proposed list: bicycle, clock, teapot, typewriter, car, telephone, robot, airplane (each checked against the sheets).
+
+**Generated images.** Two factors are crossed: what is represented (present / absent) and the manner (the painter's /
+none). Same seeds in all cells.
+
+| | His model (`<new1>`) | Base model, his name | Base model, no style |
+| --- | --- | --- | --- |
+| Things present in his paintings | 4 prompts × 4 images | 4 × 4 | 4 × 4 |
+| Things absent from the paintings | 8 × 4 | 8 × 4 | 8 objects × 6, once for all painters |
+
+- Per painter: 48 + 48 + 16 = 112 images; total 20 × 112 + 48 = 2,288 images.
+- **Base model, no style** is the cell that shows what the represented thing alone does (restored on 21 December: it
+  was in the prerequisite test and gave its clearest result).
+- **Base model, his name** ("in the style of Alfred Sisley") serves twice: it measures what Stable Diffusion already
+  knew of the painter (fame, measured instead of assumed), and it is the matched control of the source level (same
+  prompts, same seeds, same style, but never trained on our 12 paintings).
 - **Pilot before the full run:** the "close-up … plain background" template has never been tested. Generate the 8 objects
-  with one model (32 images, about 5 minutes) and check that the object is there, that no landscape takes over and that
-  the brushwork is still visible. If the brushwork disappears, go back to the plain template and rely on the visual check.
-- **Known limit:** the two kinds of prompts do not use the same template, so the comparison mixes what is represented
-  with the framing (close-up, plain background). To state in the report.
-- **Control batch, generated once:** the base model, the same 8 objects without any style ("a close-up painting of X on
-  a plain background"), 6 images each, 48 images. It does not depend on the painter.
+  with one model (32 images) and check that the object is there, that no landscape takes over and that the brushwork is
+  still visible. Otherwise go back to the plain template and rely on the visual check.
+- **Known limit:** the two kinds of prompts do not use the same template. The no-style column has the same difference,
+  so the effect of the template can be read there.
 - Safety checker disabled; reported.
 
-**Measures, for each descriptor and each kind of prompt.** For each generated image, the descriptor ranks the 240
-paintings from most to least similar (cosine similarity).
-- **Painter level:** share of the right painter's paintings in the top 10. Chance = 0.10.
+**Measures, for each descriptor and each cell.** For each generated image, the descriptor ranks the 480 paintings from
+most to least similar (cosine similarity).
+- **Painter level:** share of the right painter's paintings in the top 10. Chance = 0.05.
 - **Source level:** among the right painter's 24 paintings, probability that a training painting is ranked before a twin
-  (area under the ROC curve over the 12 × 12 pairs). Chance = 0.5. It uses the 24 paintings, not only the top 10 as in
-  the prerequisite test.
+  (area under the ROC curve over the 12 × 12 pairs). Chance = 0.5 **on average over splits**; for one painter and one
+  split of 12 against 12, the value without any training effect can be far from 0.5 (prerequisite test: 0.26 to 0.68).
+  The source level is therefore never read alone, only against its controls.
 - **As in the paper:** Recall@10 and mAP with the painter's 12 training paintings as correct answers
-  (`src/metrics.py`, same definitions as `eval.py`). Chance for Recall@10 = 10/240 = 0.042, maximum = 10/12 = 0.83.
-- **Two controls, at no extra training cost:**
-  - control batch: for each painter, share of his paintings in the top 10 of the images without style. Expected: 0.10.
-    If a painter attracts every image (for instance through his palette), his painter-level scores are inflated;
-  - source level computed with the images of the **9 other models** as queries, for each painter's 24 paintings.
-    These models have seen neither his training paintings nor his twins: expected 0.5. A deviation measures the bias of
-    the split. The source level of a painter's own model is read against this value. (This replaces condition B.)
+  (`src/metrics.py`, same definitions as `eval.py`). Chance for Recall@10 = 10/480 = 0.02, maximum = 10/12 = 0.83.
+- **Controls of the source level**, from the most to the least direct:
+  1. *(proposed, to decide)* **second model trained on the twins**, same prompts and seeds. The effect of training is the
+     source level with the first model minus the source level with the second: the bias of the split cancels exactly;
+  2. the base model with the painter's name (same prompts and seeds): source level of our model minus this one;
+  3. the images of the 19 other models: free, but their content differs, so it only gives the general level.
+- **Control of the painter level:** for each painter, share of his paintings in the top 10 of the images without style.
 - **Uncertainty:** 95 % bootstrap confidence intervals, resampling painters, then prompts within painters (the 4 images
-  of a prompt, and the images of a painter, are not independent).
+  of a prompt, and the images of a painter, are not independent). All results for the 20 painters, then per group.
 
-**Visual check.** Blind judgment by both of us on a sample (2 images per prompt and painter, 240 images): is the object
-there, has a landscape of the painter taken over, is the brushwork there? Agreement reported. Measures are also given
-without the images where a landscape took over.
+**How much training (3 painters, one per group at least).** The same model trained 125 steps (as the paper), 250 (ours)
+and 1,000 (far too much: it should nearly copy its 12 paintings). Positive control: if the source level does not rise
+at 1,000 steps, the measure is not sensitive; if it rises only there, attribution by similarity works when the model
+memorizes.
+
+**Visual check.** Blind judgment by both of us on a sample (1 image per prompt and painter with his model, 240 images): is
+the object there, has a landscape of the painter taken over, is the brushwork there? Agreement reported. It is the only
+way to know whether the manner is in the images of absent things. Measures are also given without the images where a
+landscape took over.
 
 **Reading the source level.**
 
 | If we observe… | Conclusion |
 | --- | --- |
-| Near 0.5 | the descriptor does not find the works, whatever it finds of the painter |
-| Above 0.5, and above the control with the other models | it captures something of the training paintings themselves |
-| Above 0.5, but not above the control | bias of the split, no conclusion |
-
-**Removed on 21 December.** The base model with the painter's name ("in the style of Alfred Sisley", condition B of the
-prerequisite test). It was meant to separate "looks like Sisley" from "comes from our 12 paintings", but Stable Diffusion
-may have seen our WikiArt paintings during its own training, so it does not separate them cleanly. The source-level
-control is now the one with the other models.
+| No difference with the controls | the descriptor does not find the works, whatever it finds of the painter |
+| Above the controls | it captures something of the training paintings themselves |
+| Above 0.5 but not above the controls | bias of the split, no conclusion |
 
 ## Step 1. Attribution scores are low for painters, and why
 
@@ -203,15 +229,22 @@ whether a method separates the training paintings from other paintings by the sa
 
 ### Question 2. Do generalist descriptors rely on what is represented?
 
-- **Hypothesis:** CLIP, DINO and ViT have an incomplete criterion. What is represented is a legitimate clue (Sisley does
-  paint rivers), but they rely on it too much.
-- **Test:** for each descriptor, the painter level on the images of things present in the painter's paintings (a river
-  for Sisley) against the images of things absent from the 240 paintings (a teapot). With the river, what is represented
-  and the manner both lead to Sisley. With the teapot, only the manner can.
-- **Reading:** a large drop means the descriptor relies on what is represented. No drop means it already captures the
-  manner, and a separate style descriptor is less needed.
-- **Hint from the prerequisite test (one painter, 60 candidates):** CLIP 0.69 → 0.46, DINO 0.74 → 0.55.
-- The style descriptors go through the same test (Q3).
+- **Hypothesis:** CLIP, DINO and ViT rely mostly on what is represented, and less on the manner.
+- **Test:** the painter level in the four cells crossing what is represented (present / absent) and the manner
+  (his model / no style). For each descriptor:
+  - effect of what is represented = present minus absent, in each column;
+  - effect of the manner = his model minus no style, in each row.
+- **Reading:** a large effect of what is represented and a small effect of the manner means the descriptor mostly
+  follows the content. The reverse is expected from a style descriptor (Q3).
+- **Prerequisite test (Sisley, 60 candidates, chance 0.40), painter level:**
+
+| | Present, his model | Absent, his model | Present, no style | Absent, no style |
+| --- | --- | --- | --- | --- |
+| CLIP | 0.69 | 0.46 | 0.48 | 0.12 |
+| DINO | 0.74 | 0.55 | 0.57 | 0.28 |
+| Texture (Gram) | 0.50 | 0.54 | 0.50 | 0.44 |
+
+  Both effects exist for CLIP and DINO; neither is visible for texture. One painter, a few prompts.
 
 ## Step 2. A measure of style
 
@@ -227,7 +260,8 @@ whether a method separates the training paintings from other paintings by the sa
   Monet, Pissarro) confused more often than distant ones (Degas, Caillebotte)?
 - **Reading:** a style descriptor that finds the painter retrieves a style, not the works: all 24 paintings of the
   painter share it.
-- **Hints:** in the prerequisite test, texture hardly recognized Sisley among impressionists (0.50 to 0.54, chance 0.40).
+- **Hints:** in the prerequisite test, texture gave the same painter level with Sisley's manner (0.50 to 0.54) as without
+  any style (0.44 to 0.50): it did not detect his manner.
   In the benchmark of the CSD paper (same artist retrieval on WikiArt), VGG Gram matrices rank below DINO and CLIP.
   A negative result for texture and a better one for CSD is possible, and is a result to show.
 
@@ -237,13 +271,14 @@ whether a method separates the training paintings from other paintings by the sa
 
 **Two tasks.** Retrieving the works means (1) finding the right painter, (2) among his paintings, finding those that
 were used. A generalist descriptor helps with (1) when the subject is in the paintings; a style descriptor helps with (1)
-whatever the subject. For (2), the only candidate so far is texture (prerequisite test, to confirm with the control).
+whatever the subject. For (2), no descriptor is established: in the prerequisite test, once the bias of the split is removed, texture and DINO
+show small effects of the same order. Every descriptor and every pair is tested on (2) with the same controls.
 
-**Headline measure:** Recall@10 and mAP with the 12 training paintings as correct answers among the 240. Reading scale
-for Recall@10: chance 0.04; right painter but paintings at random 0.42 (5 training paintings expected among 10 of his
+**Headline measure:** Recall@10 and mAP with the 12 training paintings as correct answers among the 480. Reading scale
+for Recall@10: chance 0.02; right painter but paintings at random 0.42 (5 training paintings expected among 10 of his
 24); perfect 0.83 (10 of 12). Then the two levels, to see which task improved.
 
-**Five pairs, fixed in advance** (all reported, to avoid keeping the one that wins by chance with 10 painters):
+**Five pairs, fixed in advance** (all reported, to avoid keeping the one that wins by chance with 20 painters):
 DINO + Gram, DINO + CSD, CLIP + Gram, CLIP + CSD, CSD + Gram.
 
 **Hand-made combinations.**
@@ -251,7 +286,7 @@ DINO + Gram, DINO + CSD, CLIP + Gram, CLIP + CSD, CSD + Gram.
   selected painter's 24 paintings first, then the others. Both orders are tested.
   Note: two stages do not change the order among a painter's own paintings, so the source level is that of the second
   descriptor alone. Two stages can only improve the painter level, hence Recall@10 and mAP.
-- Weighted sum of the two similarities, the weight chosen on 9 painters and tested on the 10th. It can change the
+- Weighted sum of the two similarities, the weight chosen on 19 painters and tested on the 20th. It can change the
   source level.
 
 **Learned combination: the paper's mapper, reimplemented.** The paper learns two affine maps (weight and bias; one for real
@@ -266,10 +301,13 @@ The authors released the architecture, the trained weights and the test set, but
 training set** (the README announces the training set "in the near future"). Training it is a genuine reimplementation.
 - **Reimplementation:** train the mapper on our pairs (training paintings of a painter, images generated by his model)
   for CLIP and DINO, same loss and regularization. Differences to state: precomputed features, hence no augmentation;
-  9 training models per fold instead of about 10,000 in the paper, so overfitting is the main risk.
+  few training models, so overfitting is the main risk. Main variant: train on the paper's Artchive test set (about 240
+  artists once ours are removed), test on our painters; second variant: leave-one-painter-out on our 20 painters. The
+  paper's loss never opposes a painter's training paintings to his other paintings; with our twins as negatives it can
+  (optional extension).
 - **Extension:** the same mapper on texture features (light variant, 1,920 dimensions; the full Gram matrices are too
   large for a linear layer unless reduced by PCA), and on the concatenation content + texture.
-- **Evaluation without leakage:** leave-one-painter-out (train on 9 painters, test on the 10th, 10 folds), painter level
+- **Evaluation without leakage:** leave-one-painter-out (train on 19 painters, test on the 20th, 20 folds), painter level
   and source level, with bootstrap confidence intervals.
 - **Reference:** the authors' released mapper weights applied to our data and in question 1.
 - **Cost (measured on 19 December with dummy features, 2 CPU cores):** 500 training steps take 3 s (512 dimensions),
@@ -280,7 +318,7 @@ on things absent. This would tie Q4 to Q2. The pair that does not depend on the 
 one does not choose what users ask the model.
 
 **Success criterion:** a combination is useful if it beats the best single descriptor on the headline measure, and its
-source level is above the control with the other models.
+source level is above its controls.
 
 **Both outcomes are results:** either a combination retrieves the works, or even what is represented and the manner
 together do not: looking alike is not having been used (outlook).
@@ -315,14 +353,16 @@ The steps follow each other in the reasoning, not in the computation: they are t
 | B'. Mapper | reimplementation of the learned mapper, leave-one-painter-out training and evaluation | features from B |
 | D. Analysis and poster | reading the table, figures, poster | A, B, C |
 
-## GPU budget (Kaggle T4, 30 h per week)
+## GPU budget (Kaggle T4, 30 h per week, shared with the other course project: check what is left before launching)
 
 | Task | GPU |
 | --- | --- |
 | Prerequisite test (144 images, features), done | 31 min |
-| 10 Custom Diffusion trainings (about 10 min each) | ~1 h 40 |
+| 20 Custom Diffusion trainings (about 10 min each) | ~3 h 20 |
 | Pilot (32 images) | ~5 min |
-| Generation, 528 images (about 8.5 s each) | ~1 h 15 |
-| Features on our images | ~15 min |
+| Generation, 2,288 images (about 8.5 s each) | ~5 h 25 |
+| Three training durations on 3 painters (trainings and 288 images) | ~2 h 40 |
+| *Proposed:* second model on the twins, 20 painters (trainings and 960 images) | ~5 h 35 |
+| Features on our images | ~30 min |
 | Reproduction: features of 23,481 Artchive images, ranking against 1M LAION features | **to measure** |
-| Mapper training (10 folds × several feature types) | minutes, CPU is enough |
+| Mapper training | minutes, CPU is enough |
