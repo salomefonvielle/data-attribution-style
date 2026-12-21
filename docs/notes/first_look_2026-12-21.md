@@ -28,8 +28,8 @@ Models at 250 steps only.
 
 1. **Finding the painter.** Every descriptor is above chance. CSD, the style descriptor, is first by a wide margin (0.37
    on subjects, 0.29 on objects).
-2. **Subject.** CLIP loses almost half of its score from subjects to objects (0.21 to 0.12). DINO, CSD and SSCD lose a
-   fifth to a third. ViT and the texture move little, but start low.
+2. **Subject.** CLIP loses almost half of its score from subjects to objects (0.21 to 0.12). DINO, CSD, SSCD and the
+   texture lose a fifth to a third. ViT moves little (0.17 to 0.16) but starts low.
 3. **What Stable Diffusion already knew.** The images made by the base model with the painter's name find the painter as
    well as the images of our models (CSD: 0.38 against 0.37). At the painter level, our training is not what is being
    detected. To split by fame.
