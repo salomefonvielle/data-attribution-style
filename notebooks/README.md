@@ -11,7 +11,7 @@ Run on Kaggle (import with *File, Import Notebook*; long runs with *Save Version
 | `06_extract_features.ipynb` | CLIP, DINO, ViT, CSD, SSCD, texture: features and similarities, with a first look | steps 2, 3 | done (21 Dec) |
 | `07_evaluate.ipynb` | Measures with bootstrap intervals; the five pairs in two stages and as a weighted sum | steps 2, 3 | done (21 Dec), results in `docs/notes/results_2026-12-21.md` |
 | `08_train_mapper.ipynb` | The paper's mapper, reimplemented; tested on a left-out painter (480 candidates) and on candidates never seen (5 folds of 4 painters) | step 3 | done (21 Dec) in two Kaggle notebooks; the first test was stopped after the single descriptors |
-| `10_mapper_same_painter.ipynb` | The mapper with the painter's other lot as wrong answers; criterion fixed in advance | step 3 | launched (21 Dec, night) |
+| `10_mapper_same_painter.ipynb` | The mapper with the painter's other lot as wrong answers; criterion fixed in advance | step 3 | done (21 Dec): criterion not met, see `docs/status.md` 3d |
 | `09_tables_and_figures.ipynb` | Gathers the tables and draws the figures with `src/make_figures.py` | all | done (21 Dec) |
 
 `archive/`: the feasibility tests of 18 and 19 December, and the two-minute probe of the download speeds of 21 December,
