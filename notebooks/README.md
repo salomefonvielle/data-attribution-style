@@ -13,6 +13,7 @@ Run on Kaggle (import with *File, Import Notebook*; long runs with *Save Version
 | `08_train_mapper.ipynb` | The paper's mapper, reimplemented; tested on a left-out painter (480 candidates) and on candidates never seen (5 folds of 4 painters) | step 3 | done (21 Dec) in two Kaggle notebooks; the first test was stopped after the single descriptors |
 | `10_mapper_same_painter.ipynb` | The mapper with the painter's other lot as wrong answers; criterion fixed in advance | step 3 | done (21 Dec): criterion not met, see `docs/status.md` 3d |
 | `11_top12_measure.ipynb` | Simpler reading of the source level: share of the used lot among the 12 most similar of the painter's 24 paintings | step 1 | done (22 Dec): CSD 0.539, chance 0.5 |
+| `12_false_positives.ipynb` | Top 12 among the 480: used / same painter not used / close / distant painters; paintings the base model reproduces with the painter's name (SSCD) | reframed question | done (22 Dec), Kaggle `DL_12_false_positives`, CPU |
 | `09_tables_and_figures.ipynb` | Gathers the tables and draws the figures with `src/make_figures.py` | all | done (21 Dec) |
 
 `archive/`: the feasibility tests of 18 and 19 December, and the two-minute probe of the download speeds of 21 December,
