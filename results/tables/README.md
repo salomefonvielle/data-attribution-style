@@ -13,3 +13,7 @@ draws). Figures are drawn from these files by `src/make_figures.py` into `result
 | `mapper.csv` | Kaggle `DL_08_train_mapper`, version 1 (leave one painter out, 480 candidates) | The run was stopped after the five single descriptors and a stopped run keeps no output: the 30 rows were read from its log and checked by SHA-256 against the log |
 
 The confusion tables of the other descriptors are in the output of `DL_07_evaluate` only.
+
+## crossed_use_style_subject.csv (notebook 13, Kaggle DL_13_crossed_use_style_subject, 22 Dec 2026)
+
+Probability that a painting of the first cell is ranked above a painting of the second cell (0.5 = no effect), averaged over painters and prompts, 95 % bootstrap interval. U = used lot, N = same painter, other lot, O = other painters; + / - = WikiArt genre equals / differs from the prompt subject. Copied from the run log.
