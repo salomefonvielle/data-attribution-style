@@ -34,14 +34,23 @@ The experiments, with their notebooks and results: [docs/experiments.md](docs/ex
 
 ## Repository layout
 
-| Folder | Content |
-| --- | --- |
-| `docs/` | **[The experiments we use](docs/experiments.md)**, [course instructions](docs/instructions.md), [notes](docs/notes/), [first protocol (archive)](docs/archive/) |
-| `notebooks/` | Notebooks run on Kaggle, numbered in order ([list](notebooks/README.md)) |
-| `src/` | Reusable code: Custom Diffusion loader, features, metrics, list of painters |
-| `tests/` | Unit tests for `src/` (`pytest tests`) |
-| `results/` | Result tables and figures |
-| `deliverables/` | Report and poster |
+```
+docs/
+  experiments.md            the experiments we use, with their results (read first)
+  instructions.md           course instructions
+  notes/                    checks of the paper, pilot run, Kaggle feasibility
+notebooks/                  run on Kaggle, grouped by step (list: notebooks/README.md)
+  0_data/                   paintings, models, generated images, features
+  1_what_the_paper_sees/    reproduction, four-case table
+  2_understanding/          crossed experiment, the floor
+    attempts_to_improve/    texture, pairs of metrics, the paper's mapper
+results/
+  tables/                   same folders as the notebooks, plus limits/
+  figures/                  figures of the poster (to come)
+src/                        reusable code: Custom Diffusion loader, features, metrics, list of painters
+tests/                      unit tests for src/ (pytest tests)
+deliverables/               report and poster
+```
 
 Each `archive/` folder holds the work of the first question, kept for the record but not used.
 

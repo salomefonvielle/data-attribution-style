@@ -18,6 +18,8 @@ painting was used by one model and not by the other.
 
 ## Shared data (done, 21 December)
 
+Notebooks in `notebooks/0_data/`.
+
 | What | Notebooks | Kaggle |
 | --- | --- | --- |
 | 20 painters × 24 WikiArt paintings, two lots of 12, 512 × 512 | 03, 04 | `DL_03_collect_paintings`, `DL_04_select_paintings` |
@@ -26,21 +28,25 @@ painting was used by one model and not by the other.
 
 ## Step 1. What the paper sees, and what it misses
 
+Notebooks in `notebooks/1_what_the_paper_sees/`, tables in `results/tables/1_what_the_paper_sees/`.
+
 | Experiment | Question | Notebook | Kaggle | Result | Table |
 | --- | --- | --- | --- | --- | --- |
 | Reproduction on the authors' data (Artchive) | Do we find the paper's numbers (CLIP, ChatGPT prompts, Recall@10 0.234, Table 4)? | 02 | `DL_02_reproduce_synth_hf` (images downloaded), `DL_02_reproduce_eval` (evaluation) | running on GPU (22 Dec) | to come |
 | Four-case table within the painter's 24 paintings | Among the 12 most similar of his 24 paintings, how many were used? Chance: 6 of 12 | 11 | `DL_11_top12_measure` | CSD 6.5, SSCD 6.5, DINO 6.4, ViT 6.2, CLIP 6.1 | `top12_used_lot.csv` |
-| Provenance of the 12 most similar among the 480 | Used / same painter not used / close painters / distant painters | 12 (part A) | `DL_12_false_positives` | see step 2, the floor | `false_positives_three_levels.csv` |
 
 Recall@10 (share of the 12 used paintings found in the top 10) is kept only to compare with the paper.
 
 ## Step 2. Understanding what the metrics react to
 
+Notebooks in `notebooks/2_understanding/`, tables in `results/tables/2_understanding/` (the attempts to improve in
+their subfolder `attempts_to_improve/`).
+
 | Experiment | Question | Notebook | Kaggle | Result | Table |
 | --- | --- | --- | --- | --- | --- |
 | Crossed experiment | How strongly does each metric react to use, style and subject, when only one of them changes? | 13 | `DL_13_crossed_use_style_subject` | use 0.56 to 0.61, style 0.64 to 0.77, subject up to 0.80; CLIP falls into the subject trap (0.76), SSCD does not (0.53) | `crossed_use_style_subject.csv` |
 | The floor | When resemblance improves (CLIP to CSD), do the errors go away? | 12 (part A) | `DL_12_false_positives` | used 1.0 to 2.2, distant 8.8 to 6.6, but same painter not used 0.8 to 1.6 and close painters unchanged | `false_positives_three_levels.csv`, `..._second_reading.csv` |
-| Attempts to improve resemblance | Do texture, combinations of metrics or the paper's mapper find the used paintings better than CSD alone? | 07, 08, 10 | see the [notebook list](../notebooks/README.md) | no; the mapper finds the painter, not the paintings | `step3_recall_and_pairs.csv`, `mapper.csv`, `mapper_same_painter.csv` |
+| Attempts to improve resemblance | Do texture, combinations of metrics or the paper's mapper find the used paintings better than CSD alone? | 07, 08, 10 | `DL_07_evaluate`, `DL_08_train_mapper`, `DL_10_mapper_same_painter` | no; the mapper finds the painter, not the paintings | `step3_recall_and_pairs.csv`, `mapper.csv`, `mapper_same_painter.csv` |
 | Prompt without a subject | When the prompt imposes nothing, is resemblance discriminant (visible influence) or not (diffuse influence)? | to write | to come | not run yet (about 1 hour of GPU) | to come |
 
 ## Step 3. Influence inside the model (opening only)
@@ -50,6 +56,8 @@ image), measure how each training image changed the model instead of comparing i
 opening; **not run**.
 
 ## Limits we check
+
+Notebook `notebooks/2_understanding/12_false_positives.ipynb` (part B), tables in `results/tables/limits/`.
 
 | Check | Notebook | Result | Table |
 | --- | --- | --- | --- |
