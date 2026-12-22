@@ -35,7 +35,7 @@ Full protocol: [docs/protocol.md](docs/protocol.md). Work plan: [docs/plan.md](d
 
 | Folder | Content |
 | --- | --- |
-| `docs/` | **[Where we are, with the answers](docs/status.md)**, [protocol](docs/protocol.md), [work plan](docs/plan.md), [course instructions](docs/instructions.md), [notes and test reports](docs/notes/) |
+| `docs/` | **[The experiments we use](docs/experiments.md)**, [where we are on the first protocol](docs/status.md), [protocol](docs/protocol.md), [work plan](docs/plan.md), [course instructions](docs/instructions.md), [notes and test reports](docs/notes/) |
 | `notebooks/` | Notebooks run on Kaggle, numbered in order ([list](notebooks/README.md)) |
 | `src/` | Reusable code: Custom Diffusion loader, features, metrics, list of painters |
 | `tests/` | Unit tests for `src/` (`pytest tests`) |
