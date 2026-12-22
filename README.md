@@ -20,27 +20,30 @@ Our starting point is Wang et al., *Evaluating Data Attribution for Text-to-Imag
 on an object or on a painter, then tries to retrieve the training images from the generated ones.
 Its scores are much lower for painters, and it looks for the training paintings among random web images only.
 
-**Our question:** for a model customized on a painter, what do attribution methods actually retrieve:
-what is represented, a style, or the works themselves?
+**Our question.** The paper asks which works **were used** to train the model, but its metrics measure which works
+**look like** the generated image. In its benchmark the two coincide: the only other candidates are random web images.
+We separate them with two models per painter, each trained on a different half of his 24 paintings.
 
-| Step | Content | Data |
-| --- | --- | --- |
-| 1. Reproduction | The paper's evaluation, with the authors' code | Their painting set (Artchive) |
-| 2. Existing descriptors | What CLIP, DINO, ViT and a learned style descriptor rely on; whether they separate the training paintings from other paintings by the same painter | 20 painters, WikiArt |
-| 3. Our proposal | Texture, combinations, and the paper's learned mapper, reimplemented | Same |
+| Step | Content |
+| --- | --- |
+| 1. What the paper sees | Reproduction on the authors' data; on ours, how many of the most similar paintings were actually used |
+| 2. Understanding | What the metrics react to (use, style, subject); why better resemblance moves the errors without removing them |
+| 3. Opening | Methods that look inside the model (D-TRAK, attribution by unlearning, 2024) |
 
-Full protocol: [docs/protocol.md](docs/protocol.md). Work plan: [docs/plan.md](docs/plan.md).
+The experiments, with their notebooks and results: [docs/experiments.md](docs/experiments.md).
 
 ## Repository layout
 
 | Folder | Content |
 | --- | --- |
-| `docs/` | **[The experiments we use](docs/experiments.md)**, [where we are on the first protocol](docs/status.md), [protocol](docs/protocol.md), [work plan](docs/plan.md), [course instructions](docs/instructions.md), [notes and test reports](docs/notes/) |
+| `docs/` | **[The experiments we use](docs/experiments.md)**, [course instructions](docs/instructions.md), [notes](docs/notes/), [first protocol (archive)](docs/archive/) |
 | `notebooks/` | Notebooks run on Kaggle, numbered in order ([list](notebooks/README.md)) |
 | `src/` | Reusable code: Custom Diffusion loader, features, metrics, list of painters |
 | `tests/` | Unit tests for `src/` (`pytest tests`) |
-| `results/` | Final tables and figures |
+| `results/` | Result tables and figures |
 | `deliverables/` | Report and poster |
+
+Each `archive/` folder holds the work of the first question, kept for the record but not used.
 
 Kept out of the repository: paper PDFs, datasets, generated images, model weights (on Kaggle) and the video.
 

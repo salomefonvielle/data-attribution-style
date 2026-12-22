@@ -57,6 +57,6 @@ opening; **not run**.
 
 ## Kept for the record, not used in the storyline
 
-Measures from the first question (painter level, effect of training, fame, training length, confusion matrices):
-notebooks 07 and 09, tables `step2*.csv`, `side_training_length.csv`, `confusion_*.csv`, and
-[status.md](status.md), which follows the first protocol.
+Everything from the first question (painter level, effect of training, fame, training length, confusion matrices, the
+mapper on unseen candidates) is in `archive/` folders: [docs/archive/](archive/), [docs/notes/archive/](notes/archive/),
+`results/tables/archive/`, `results/figures/archive/`, `notebooks/archive/`, `src/archive/`.
