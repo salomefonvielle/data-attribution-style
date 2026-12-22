@@ -19,6 +19,7 @@ which they were written, so that they match the Kaggle names. Run on Kaggle: *Fi
 | --- | --- | --- | --- |
 | `02_reproduce_artchive.ipynb` | The authors' evaluation on their data. Run in parts with `MODE`: `'data'`, `'synth_hf'` (generated images from Hugging Face), then `'eval'` | `DL_02_reproduce_data`, `_laion`, `_synth_hf`, `_eval` | evaluation running (22 Dec) |
 | `11_top12_measure.ipynb` | Four-case table: how many of the 12 most similar of the painter's 24 paintings were used | `DL_11_top12_measure` | done |
+| `14_benchmark_gap.ipynb` | How much the paper's test overestimates the metrics: Recall@10 and mAP with and without the same painter's unused paintings among the candidates | `DL_14_benchmark_gap` | done (22 Dec) |
 
 ## 2_understanding
 

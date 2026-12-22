@@ -5,6 +5,7 @@ estimate and its 95 % bootstrap interval (painters, then prompts). Tables of the
 
 | Folder | File | Experiment | From Kaggle (how) |
 | --- | --- | --- | --- |
+| `1_what_the_paper_sees/` | `benchmark_gap.csv` | How much the paper's test overestimates the metrics | `DL_14_benchmark_gap` v1 (log) |
 | `1_what_the_paper_sees/` | `top12_used_lot.csv` | Four-case table within the painter's 24 paintings | `DL_11_top12_measure` v1 (log) |
 | `2_understanding/` | `crossed_use_style_subject.csv` | Crossed experiment | `DL_13_crossed_use_style_subject` v1 (log) |
 | `2_understanding/` | `false_positives_three_levels.csv`, `false_positives_three_levels_second_reading.csv` | Provenance of the 12 most similar among the 480, the floor | `DL_12_false_positives` v1 (log) |

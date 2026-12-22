@@ -33,6 +33,7 @@ Notebooks in `notebooks/1_what_the_paper_sees/`, tables in `results/tables/1_wha
 | Experiment | Question | Notebook | Kaggle | Result | Table |
 | --- | --- | --- | --- | --- | --- |
 | Reproduction on the authors' data (Artchive) | Do we find the paper's numbers (CLIP, ChatGPT prompts, Recall@10 0.234, Table 4)? | 02 | `DL_02_reproduce_synth_hf` (images downloaded), `DL_02_reproduce_eval` (evaluation) | running on GPU (22 Dec) | to come |
+| How much the paper's test overestimates the metrics | Same models and images, candidates as in the paper (used + 19 other painters, 468) or ours (+ the 12 unused paintings of the same painter, 480): how much do Recall@10 and mAP drop? | 14 | `DL_14_benchmark_gap` | Recall@10 drops by 21 % for CSD (0.198 to 0.156), 15 % for CLIP B/32 (0.085 to 0.073), 9 % for SSCD; all drops above zero | `benchmark_gap.csv` |
 | Four-case table within the painter's 24 paintings | Among the 12 most similar of his 24 paintings, how many were used? Chance: 6 of 12 | 11 | `DL_11_top12_measure` | CSD 6.5, SSCD 6.5, DINO 6.4, ViT 6.2, CLIP 6.1 | `top12_used_lot.csv` |
 
 Recall@10 (share of the 12 used paintings found in the top 10) is kept only to compare with the paper.
