@@ -27,6 +27,7 @@ which they were written, so that they match the Kaggle names. Run on Kaggle: *Fi
 | --- | --- | --- | --- |
 | `13_crossed_use_style_subject.ipynb` | Crossed experiment: how strongly each metric reacts to use, style and subject | `DL_13_crossed_use_style_subject` | done |
 | `12_false_positives.ipynb` | Part A: provenance of the 12 most similar among the 480 (the floor). Part B: paintings the base model reproduces (limits) | `DL_12_false_positives` | done |
+| `15_dtrak.ipynb` | D-TRAK (influence through gradients) on the same test: does it tell the used paintings from the others better than similarity? Pilot on 5 painters | `DL_15_dtrak` | pilot to run (22 Dec) |
 | `attempts_to_improve/07_evaluate.ipynb` | Texture and pairs of metrics (also writes the tables of the first question, archived) | `DL_07_evaluate` | done |
 | `attempts_to_improve/08_train_mapper.ipynb` | The paper's mapper, reimplemented | `DL_08_train_mapper` | done |
 | `attempts_to_improve/10_mapper_same_painter.ipynb` | The mapper with the painter's other lot as wrong answers | `DL_10_mapper_same_painter` | done |
