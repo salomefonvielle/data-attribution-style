@@ -40,10 +40,11 @@ docs/
   instructions.md           course instructions
   notes/                    checks of the paper, pilot run, Kaggle feasibility
 notebooks/                  run on Kaggle, grouped by step (list: notebooks/README.md)
-  0_data/                   paintings, models, generated images, features
-  1_what_the_paper_sees/    reproduction, four-case table
-  2_understanding/          crossed experiment, the floor
-    attempts_to_improve/    texture, pairs of metrics, the paper's mapper
+  0_reproduction/           the paper with the authors' code
+  1_our_data/               paintings, models, generated images, features
+  2_what_the_paper_sees/    reimplementation (our code), test overestimate, four-case table
+  3_understanding/          crossed experiment, the floor, D-TRAK
+    attempts_to_improve/    our extensions: texture, pairs of metrics, mapper with the unused paintings
 results/
   tables/                   same folders as the notebooks, plus limits/
   figures/                  figures of the poster (to come)
