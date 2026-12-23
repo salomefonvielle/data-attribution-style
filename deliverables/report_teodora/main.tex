@@ -1,0 +1,52 @@
+\documentclass[sigconf,nonacm]{acmart}
+
+\settopmatter{printacmref=false, printccs=false, printfolios=true}
+\setcopyright{none}
+\renewcommand\footnotetextcopyrightpermission[1]{}
+
+\pagestyle{plain}
+
+\citestyle{acmauthoryear}
+
+\usepackage{booktabs}
+\usepackage{subcaption}
+\usepackage{bm}
+\graphicspath{{figures/}}
+\captionsetup[figure]{font=normalfont, labelfont=bf, textfont=normalfont}
+\captionsetup[table]{font=normalfont, labelfont=bf, textfont=normalfont}
+
+\begin{document}
+
+\title{Data Attribution for Text-to-Image Models:\\
+A Critical Study of Visual Similarity}
+
+\author{Salomé Fonvielle}
+\affiliation{%
+  \institution{ENS Paris-Saclay, MVA}
+  \city{Gif-sur-Yvette}
+  \country{France}}
+\email{????????}
+
+\author{Ioana Gospodaru}
+\affiliation{%
+  \institution{ENS Paris-Saclay, MVA}
+  \city{Gif-sur-Yvette}
+  \country{France}}
+\email{ioana.gospodaru@ip-paris.fr}
+
+\renewcommand{\shortauthors}{}
+
+
+\begin{teaserfigure}
+  \centering
+  \includegraphics[width=\textwidth,height=4.5cm,keepaspectratio]{teaser_image.png}
+  \caption{DiffusionNet results for human body segmentation}
+  \label{fig:teaser}
+\end{teaserfigure}
+
+\input{opening}
+
+\bibliographystyle{ACM-Reference-Format}
+\bibliography{refs}
+
+\end{document}
