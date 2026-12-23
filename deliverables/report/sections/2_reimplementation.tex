@@ -1,0 +1,32 @@
+\section{Re-implementation}
+\note{About 1 page.}
+
+\subsection{Reproduction with the authors' code}
+\src{notebooks/\allowbreak 0\_\allowbreak reproduction, \allowbreak results/\allowbreak tables/\allowbreak 0\_\allowbreak reproduction/\allowbreak table\_\allowbreak artchive.csv}
+\note{Which parts were recomputed and which were downloaded (LAION features from the authors). Check the paper's tuned
+values (Table 4) before writing ours.}
+
+\begin{table}[t]
+  \caption{\note{Caption to write. Reproduction on Artchive, Recall@10 / mAP@10: check the column names against the paper.}}
+  \label{tab:repro}
+  \begin{tabular}{lcc}
+    \toprule
+    Features & Paper & Ours \\
+    \midrule
+    CLIP & 0.234 / 0.198 & 0.237 / 0.202 \\
+    DINO & 0.211 / 0.181 & 0.211 / 0.181 \\
+    ViT  & 0.238 / 0.210 & 0.240 / 0.211 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Our data and our re-implementation of the mapper}
+\src{notebooks/\allowbreak 1\_\allowbreak our\_\allowbreak data, \allowbreak notebooks/\allowbreak 2\_\allowbreak what\_\allowbreak the\_\allowbreak paper\_\allowbreak sees/\allowbreak 2a\_\allowbreak reimplement\_\allowbreak mapper.ipynb, \allowbreak docs/\allowbreak protocol.md}
+\note{20 painters from WikiArt, two lots of 12 paintings each; one Custom Diffusion model per lot (40 models, 250
+steps); prompts: subjects, objects. Descriptors: those of the paper, plus CSD~\cite{somepalli2024measuring} (style) and
+SSCD~\cite{pizzi2022self} (copy detection). The mapper re-implemented with our code.}
+
+\subsection{Protocol}
+\note{The unused lot of the same painter is the control. Main measure: number of used paintings among the 12 most
+similar of the painter's 24 (chance 6). Decision rules fixed before each experiment (say it: it is a strength).
+Intervals: bootstrap over painters.}

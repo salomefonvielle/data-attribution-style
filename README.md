@@ -43,19 +43,26 @@ notebooks/                  run on Kaggle, grouped by step (list: notebooks/READ
   0_reproduction/           the paper with the authors' code
   1_our_data/               paintings, models, generated images, features
   2_what_the_paper_sees/    reimplementation (our code), test overestimate, four-case table
-  3_understanding/          crossed experiment, the floor, D-TRAK
+  3_understanding/          crossed experiment, the floor, D-TRAK, membership test, prompt without a subject
     attempts_to_improve/    our extensions: texture, pairs of metrics, mapper with the unused paintings
 results/
   tables/                   same folders as the notebooks, plus limits/
   figures/                  figures of the poster (to come)
-src/                        reusable code: Custom Diffusion loader, features, metrics, list of painters
-tests/                      unit tests for src/ (pytest tests)
 deliverables/               report and poster
 ```
 
-Each `archive/` folder holds the work of the first question, kept for the record but not used.
+The work of the first question and the former `src/` and `tests/` (not used by the notebooks: each notebook holds its own
+code) were moved out of the repository, to `../archives_data-attribution-style/` (next to the repository, not published).
 
 Kept out of the repository: paper PDFs, datasets, generated images, model weights (on Kaggle) and the video.
+
+Data we can share: Kaggle dataset
+[data-attribution-customized-text-to-image](https://www.kaggle.com/datasets/salomfonvielle/data-attribution-customized-text-to-image)
+(private until submission,
+made by `notebooks/4_public_dataset/4a_public_dataset.ipynb`): the list of the 480 paintings with their WikiArt references, the paintings
+of the 18 painters in the public domain, the descriptors and similarities, and the losses of the membership test. The
+paintings of Martiros Saryan (died 1972) and Pyotr Konchalovsky (died 1956), still under copyright, are given by
+reference only; model weights and generated images are not shared.
 
 ## Reproducing
 

@@ -7,13 +7,13 @@ nos idées n'est testée ici.
 
 ## À relancer
 
-**`01a_download_from_hugging_face` n'a pas encore tourné.** Il a été écrit le 22 décembre pour remplacer deux
+**`0a_download_from_hugging_face` n'a pas encore tourné.** Il a été écrit le 22 décembre pour remplacer deux
 téléchargements qui, eux, ont tourné : les tableaux depuis Google Drive (`DL_02_reproduce_data`) et les images
 générées depuis Hugging Face (`DL_02_reproduce_synth_hf`). Les deux viennent maintenant du même endroit, le miroir
 Hugging Face des auteurs, et le code de Google Drive a disparu.
 
 À faire une fois sur Kaggle, sans GPU (environ 1 à 2 h pour 95 Go) :
-1. Créer un notebook (par exemple `DL_02_reproduce_hf`), *File, Import Notebook* avec `01a_download_from_hugging_face`,
+1. Créer un notebook (par exemple `DL_02_reproduce_hf`), *File, Import Notebook* avec `0a_download_from_hugging_face`,
    Internet activé, puis *Save Version, Save & Run All*.
 2. Vérifier dans `status.json` que les étapes `paintings`, `generated images` et `pack` sont `ok`, avec
    `3081 paintings` et `20400 generated images`.
@@ -27,9 +27,9 @@ contiennent les mêmes fichiers des auteurs.
 
 | Notebook | Ce qu'il fait | Source | GPU | Sortie | Kaggle |
 | --- | --- | --- | --- | --- | --- |
-| [01a_download_from_hugging_face](01a_download_from_hugging_face.ipynb) | Télécharge les 3 081 tableaux d'Artchive (ceux sur lesquels les 255 modèles ont été entraînés) et les 20 400 images générées par ces modèles | miroir Hugging Face des auteurs (`sywang/GenDataAttribution`) | non | `exemplar_artchive.tar`, `synth_artchive.tar` | à créer (**à relancer**) |
-| [01b_download_mapper_and_laion](01b_download_mapper_and_laion.ipynb) | Télécharge le mapper entraîné des auteurs et leurs descripteurs d'un million d'images LAION | serveur des auteurs (CMU) | non | `weights.tar`, `feats/` | `DL_02_reproduce_laion` |
-| [01c_evaluate](01c_evaluate.ipynb) | Lance les scripts des auteurs (`extract_feat.py`, `eval.py`) et met nos chiffres à côté de la Table 4 | les sorties de 01a et 01b | T4 x2 | `results/table_artchive.csv` | `DL_02_reproduce_eval` |
+| [0a_download_from_hugging_face](0a_download_from_hugging_face.ipynb) | Télécharge les 3 081 tableaux d'Artchive (ceux sur lesquels les 255 modèles ont été entraînés) et les 20 400 images générées par ces modèles | miroir Hugging Face des auteurs (`sywang/GenDataAttribution`) | non | `exemplar_artchive.tar`, `synth_artchive.tar` | à créer (**à relancer**) |
+| [0b_download_mapper_and_laion](0b_download_mapper_and_laion.ipynb) | Télécharge le mapper entraîné des auteurs et leurs descripteurs d'un million d'images LAION | serveur des auteurs (CMU) | non | `weights.tar`, `feats/` | `DL_02_reproduce_laion` |
+| [0c_evaluate](0c_evaluate.ipynb) | Lance les scripts des auteurs (`extract_feat.py`, `eval.py`) et met nos chiffres à côté de la Table 4 | les sorties de 0a et 0b | T4 x2 | `results/table_artchive.csv` | `DL_02_reproduce_eval` |
 
 Chaque notebook écrit aussi `status.json`, qui dit quelles étapes ont réussi.
 
@@ -58,17 +58,17 @@ Kaggle chaque notebook tourne seul, sur sa propre machine, sans accès aux autre
 
 ## Les faire tourner
 
-1. Lancer 01a et 01b sur Kaggle (*File, Import Notebook*, Internet activé, puis *Save Version, Save & Run All*). Ils
+1. Lancer 0a et 0b sur Kaggle (*File, Import Notebook*, Internet activé, puis *Save Version, Save & Run All*). Ils
    sont indépendants et peuvent tourner en même temps.
-2. Dans 01c, ajouter comme inputs les sorties des deux (*Add Input*), choisir GPU T4 x2 et Internet activé, puis
+2. Dans 0c, ajouter comme inputs les sorties des deux (*Add Input*), choisir GPU T4 x2 et Internet activé, puis
    *Save & Run All*.
 
 ## Où on en est (22 décembre)
 
 Les données des auteurs ont été téléchargées par les anciens notebooks : les tableaux par Google Drive, puis les
-images générées par Hugging Face, parce que Google Drive les a refusées pendant 9 h. L'évaluation (`01c`) tournait
-sur GPU le 22 décembre avec ces sorties. Il reste à relancer `01a` sous sa nouvelle forme (voir plus haut).
+images générées par Hugging Face, parce que Google Drive les a refusées pendant 9 h. L'évaluation (`0c`) tournait
+sur GPU le 22 décembre avec ces sorties. Il reste à relancer `0a` sous sa nouvelle forme (voir plus haut).
 
 Ces notebooks viennent d'un seul fichier, où la dernière ligne (`main('...')`) choisissait la partie à lancer. C'est
 cette version qui a tourné sur Kaggle, et elle est gardée dans
-[../archive/01_reproduce_authors_code.ipynb](../archive/01_reproduce_authors_code.ipynb).
+`notebooks/archive/01_reproduce_authors_code.ipynb`, rangé hors du dépôt dans `../archives_data-attribution-style/`.

@@ -1,0 +1,52 @@
+% Report of the Deep Learning project (MVA 2026-27, V. Lepetit). 5 pages max, references and appendix after.
+% Compile: latexmk -pdf main.tex (needs the acmart class, included in TeX Live and on Overleaf).
+% Working notes: \note{...} prints a coloured note; set \drafttrue to \draftfalse to hide them all before submission.
+\documentclass[sigconf,nonacm,screen]{acmart}
+
+\usepackage{booktabs}
+\usepackage{xcolor}
+\settopmatter{printacmref=false}
+\renewcommand\footnotetextcopyrightpermission[1]{}
+\pagestyle{plain}
+
+\newif\ifdraft
+\drafttrue
+\newcommand{\note}[1]{\ifdraft{\color{orange}\sffamily\small[#1]}\fi}
+\newcommand{\src}[1]{\ifdraft{\raggedright\color{teal}\sffamily\scriptsize[source: #1]\par}\fi}
+% figure from results/figures/, or a grey box while it does not exist yet
+\newcommand{\fig}[2]{\IfFileExists{../../results/figures/#1}{\includegraphics[width=\linewidth]{../../results/figures/#1}}{\fbox{\parbox[c][3cm][c]{0.9\linewidth}{\centering\sffamily\small to come: \texttt{\detokenize{#1}}\par #2}}}}
+
+\begin{document}
+
+\title{\note{Title to choose}}
+
+\author{Salom\'e Fonvielle}
+\affiliation{\institution{MVA, ENS Paris-Saclay}\country{France}}
+\author{T\'eodora Gospodaru}
+\affiliation{\institution{MVA, ENS Paris-Saclay}\country{France}}
+
+\begin{abstract}
+\note{To write last, about 150 words: question, what we reproduce, the within-painter test, the findings,
+the conclusion.}
+\end{abstract}
+
+\maketitle
+
+\input{sections/1_context}
+\input{sections/2_reimplementation}
+\input{sections/3_critique}
+\input{sections/4_leads}
+\input{sections/5_conclusion}
+
+\begin{acks}
+\note{Teaching team, compute (Kaggle). Code: \url{https://github.com/salomefonvielle/data-attribution-style}. Data:
+Kaggle dataset data-attribution-customized-text-to-image.}
+\end{acks}
+
+\bibliographystyle{ACM-Reference-Format}
+\bibliography{refs}
+
+\appendix
+\input{sections/appendix}
+
+\end{document}

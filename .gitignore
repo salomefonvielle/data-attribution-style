@@ -27,3 +27,6 @@ __pycache__/
 !deliverables/poster/*.pdf
 *.mp4
 *.mov
+
+# local copies of Kaggle outputs, never committed
+data/

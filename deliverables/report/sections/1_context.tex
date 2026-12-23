@@ -1,0 +1,19 @@
+\section{Context}
+\note{About 1 page.} \src{docs/experiments.md (Problem), docs/\allowbreak notes/\allowbreak paper\_checked\_2026-12-21.md}
+
+\paragraph{The problem.}
+\note{Why it matters: knowing which works were used to train a model (copyright, remuneration of artists).}
+
+\paragraph{The paper.}
+\note{Wang et al.~\cite{wang2023evaluating}: customized models (Custom Diffusion~\cite{kumari2023multi}) as ground
+truth, attribution by similarity of features (CLIP~\cite{radford2021learning}, DINO~\cite{caron2021emerging}, ViT) with a
+learned mapper; benchmark AbC, retrieval among about one million LAION images.}
+
+\paragraph{Related work.}
+\note{Wang et al.\ 2024~\cite{wang2024unlearning} (unlearning, still evaluated on AbC). Dai and
+Gifford~\cite{dai2024ablation}: visual attribution and counterfactual attribution differ; say clearly that this
+distinction is theirs, ours is the within-painter test and the diagnosis. Influence methods: TRAK~\cite{park2023trak},
+D-TRAK~\cite{zheng2024intriguing}. Membership inference on diffusion models~\cite{duan2023diffusion,carlini2023extracting}.}
+
+\paragraph{Our question.}
+\note{Do these metrics measure that a work was used, or only that it resembles the generated image?}

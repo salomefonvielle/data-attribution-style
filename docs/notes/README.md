@@ -6,7 +6,7 @@
 | [paper_checked_2026-12-21.md](paper_checked_2026-12-21.md) | What the paper measures, its numbers and its code, checked line by line |
 | [pilot_sisley_2026-12-21.md](pilot_sisley_2026-12-21.md) | Pilot of the training and generation notebook, then the full run: timings, what the images show, decisions |
 | [kaggle_feasibility_tests_2026-12-18.md](kaggle_feasibility_tests_2026-12-18.md) | Feasibility on Kaggle, and the weight-loading bug of Custom Diffusion |
-| [archive/](archive/) | Notes of the first question, superseded |
+| (moved out of the repository) | Notes of the first question, superseded |
 
 Paper PDFs are not versioned (copyright).
 

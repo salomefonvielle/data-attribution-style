@@ -1,0 +1,23 @@
+\section{Leads}
+\note{About 1 page.}
+
+\subsection{Ask the model, not its images}
+\src{notebooks/\allowbreak 3\_\allowbreak understanding/\allowbreak 3f\_\allowbreak membership.ipynb, \allowbreak results/\allowbreak tables/\allowbreak 3\_\allowbreak understanding/\allowbreak membership\_\allowbreak summary.csv}
+\note{Denoising loss of the base model minus loss of the customized model: 11.0 of 12 [10.7, 11.35], AUC 0.972,
+every painter above 9.5. The model's loss alone: 6.1 (chance). Rule ($>8$) met. The third score was added after the
+first run: say it.}
+
+\begin{figure}[t]
+  \fig{fig_all_methods.pdf}{used among 12 for every method, chance at 6}
+  \caption{\note{caption}}
+  \label{fig:methods}
+\end{figure}
+
+\subsection{What it means for an audit}
+\note{Auditing from generated images alone seems insufficient; access to the model (a forward pass and a reference
+model) helps a lot. Do not claim that white-box access is necessary: D-TRAK is white-box and fails, the difference is
+querying the work itself.}
+
+\subsection{Limits and next steps}
+\note{12 paintings per model, 250 steps (favourable case), one base model, D-TRAK on 5 painters only, LAION features
+not recomputed. Next: longer training, more works, no reference model.}
