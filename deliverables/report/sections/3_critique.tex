@@ -1,8 +1,16 @@
-\section{Critique}
+\section{Critique}\label{sec:critique}
 \note{About 1.5 pages.}
 
+\emph{Our prompts.}
+\src{notebooks/\allowbreak 2\_\allowbreak understanding/\allowbreak data\_\allowbreak prep/\allowbreak 2a\_\allowbreak generate\_\allowbreak our\_\allowbreak prompts.ipynb, \allowbreak 2b\_\allowbreak extract\_\allowbreak features.ipynb}
+The paper's prompts cannot separate style from subject: its objects (the sun, a tree, a river, the sky) are what many
+of our painters paint. For this section, each model generates 4 images for each of 14 prompts of ours, followed by the
+style token: 6 subjects (one per WikiArt genre, e.g.\ a landscape or a portrait), present or absent depending on the
+painter, and 8 objects absent from all paintings (e.g.\ a bicycle), so that an image can only resemble the paintings
+through style. This gives 2{,}240 images.
+
 \subsection{The paper's test overestimates the metrics}
-\src{notebooks/\allowbreak 2\_\allowbreak what\_\allowbreak the\_\allowbreak paper\_\allowbreak sees/\allowbreak 2b\_\allowbreak benchmark\_\allowbreak gap.ipynb, \allowbreak results/\allowbreak tables/\allowbreak 2\_\allowbreak what\_\allowbreak the\_\allowbreak paper\_\allowbreak sees/\allowbreak benchmark\_\allowbreak gap.csv}
+\src{notebooks/\allowbreak 2\_\allowbreak understanding/\allowbreak 2c\_\allowbreak benchmark\_\allowbreak gap.ipynb, \allowbreak results/\allowbreak tables/\allowbreak 2\_\allowbreak understanding/\allowbreak benchmark\_\allowbreak gap.csv}
 \note{Adding the painter's unused paintings to the candidates: Recall@10 CSD 0.198 to 0.156 ($-21\%$), CLIP 0.085 to
 0.073 ($-15\%$), SSCD 0.117 to 0.107 ($-9\%$). A lower bound.}
 
@@ -13,7 +21,7 @@
 \end{figure}
 
 \subsection{What the metrics react to}
-\src{notebooks/\allowbreak 3\_\allowbreak understanding/\allowbreak 3a, \allowbreak 3b; results/\allowbreak tables/\allowbreak 3\_\allowbreak understanding/\allowbreak crossed\_\allowbreak use\_\allowbreak style\_\allowbreak subject.csv, \allowbreak false\_\allowbreak positives\_\allowbreak three\_\allowbreak levels.csv}
+\src{notebooks/\allowbreak 2\_\allowbreak understanding/\allowbreak 2e, \allowbreak 2f; results/\allowbreak tables/\allowbreak 2\_\allowbreak understanding/\allowbreak crossed\_\allowbreak use\_\allowbreak style\_\allowbreak subject.csv, \allowbreak false\_\allowbreak positives\_\allowbreak three\_\allowbreak levels.csv}
 \note{Crossed experiment: use 0.56 to 0.61, style 0.64 to 0.78 (CSD 0.77), subject up to 0.80 (CLIP); trap: CLIP
 0.76, CSD 0.61, SSCD 0.53. The floor: from CLIP to CSD, used paintings in the top 12 go from 1.0 to 2.2, distant
 paintings from 8.8 to 6.6, unused paintings of the same painter from 0.8 to 1.6.}
@@ -25,7 +33,7 @@ paintings from 8.8 to 6.6, unused paintings of the same painter from 0.8 to 1.6.
 \end{figure}
 
 \subsection{No method based on the generated images finds the used paintings}
-\src{2c\_\allowbreak top12\_\allowbreak measure, \allowbreak 3e\_\allowbreak dtrak, \allowbreak 3g\_\allowbreak no\_\allowbreak subject\_\allowbreak prompt; top12\_\allowbreak used\_\allowbreak lot.csv, \allowbreak dtrak\_\allowbreak pilot\_\allowbreak summary.csv, \allowbreak no\_\allowbreak subject\_\allowbreak summary.csv}
+\src{2d\_\allowbreak top12\_\allowbreak measure, \allowbreak 2g\_\allowbreak dtrak, \allowbreak 2i\_\allowbreak no\_\allowbreak subject\_\allowbreak prompt; top12\_\allowbreak used\_\allowbreak lot.csv, \allowbreak dtrak\_\allowbreak pilot\_\allowbreak summary.csv, \allowbreak no\_\allowbreak subject\_\allowbreak summary.csv}
 \note{Used among 12 (chance 6): CSD 6.5, SSCD 6.5, DINO 6.4, ViT 6.2, CLIP 6.1. D-TRAK~\cite{zheng2024intriguing},
 pilot on 5 painters: 6.3 (rule $>7$ not met). Prompt without a subject: 6.6 to 7.0 (rule $>8$ not met); the single
 most similar painting is a used one for 75 to 83\% of the images.}

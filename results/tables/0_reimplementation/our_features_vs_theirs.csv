@@ -1,0 +1,10 @@
+network,images,n,cosine_mean,cosine_min
+clip,paintings,117,1.0,0.99999
+clip,"generated, gpt prompts",400,1.0,0.99999
+clip,"generated, object prompts",400,1.0,0.99997
+dino,paintings,117,1.0,1.0
+dino,"generated, gpt prompts",400,1.0,1.0
+dino,"generated, object prompts",400,1.0,1.0
+vit,paintings,117,1.0,1.0
+vit,"generated, gpt prompts",400,1.0,1.0
+vit,"generated, object prompts",400,1.0,1.0

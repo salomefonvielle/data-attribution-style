@@ -1,0 +1,121 @@
+network,prompts,method,artist,recall10_their_images,recall10_our_images,recall10_their_code,mAP_their_images,mAP_our_images,mAP_their_code
+clip,gpt,raw,haring,0.046,0.017,0.046,0.034,0.01,0.034
+clip,gpt,raw,kiefer,0.112,0.094,0.112,0.114,0.103,0.115
+clip,gpt,raw,modigliani,0.236,0.18,0.236,0.259,0.192,0.259
+clip,gpt,raw,nolde,0.05,0.085,0.05,0.028,0.077,0.027
+clip,gpt,raw,polke,0.016,0.032,0.016,0.015,0.022,0.016
+clip,gpt,raw,porter,0.038,0.025,0.038,0.036,0.021,0.036
+clip,gpt,raw,poussin,0.1,0.03,0.1,0.097,0.041,0.097
+clip,gpt,raw,remington,0.232,0.041,0.23,0.226,0.038,0.226
+clip,gpt,raw,sisley,0.166,0.141,0.166,0.166,0.171,0.166
+clip,gpt,raw,sweerts,0.02,0.005,0.02,0.019,0.004,0.019
+clip,object,raw,haring,0.021,0.019,0.021,0.015,0.012,0.015
+clip,object,raw,kiefer,0.11,0.052,0.11,0.116,0.055,0.116
+clip,object,raw,modigliani,0.191,0.136,0.191,0.208,0.152,0.208
+clip,object,raw,nolde,0.015,0.025,0.015,0.013,0.02,0.013
+clip,object,raw,polke,0.018,0.0,0.018,0.017,0.005,0.017
+clip,object,raw,porter,0.018,0.002,0.018,0.018,0.004,0.018
+clip,object,raw,poussin,0.08,0.02,0.08,0.065,0.026,0.065
+clip,object,raw,remington,0.184,0.025,0.184,0.194,0.026,0.194
+clip,object,raw,sisley,0.068,0.027,0.068,0.073,0.035,0.073
+clip,object,raw,sweerts,0.043,0.027,0.043,0.029,0.015,0.03
+clip,gpt,authors' mapper,haring,0.06,0.012,0.06,0.044,0.008,0.044
+clip,gpt,authors' mapper,kiefer,0.258,0.279,0.258,0.282,0.314,0.282
+clip,gpt,authors' mapper,modigliani,0.314,0.227,0.316,0.331,0.261,0.331
+clip,gpt,authors' mapper,nolde,0.1,0.118,0.1,0.085,0.13,0.084
+clip,gpt,authors' mapper,polke,0.03,0.036,0.03,0.026,0.029,0.026
+clip,gpt,authors' mapper,porter,0.088,0.038,0.086,0.078,0.036,0.077
+clip,gpt,authors' mapper,poussin,0.289,0.145,0.286,0.316,0.157,0.316
+clip,gpt,authors' mapper,remington,0.248,0.046,0.248,0.262,0.045,0.261
+clip,gpt,authors' mapper,sisley,0.307,0.261,0.305,0.322,0.318,0.322
+clip,gpt,authors' mapper,sweerts,0.057,0.027,0.057,0.044,0.025,0.043
+clip,object,authors' mapper,haring,0.05,0.023,0.05,0.036,0.018,0.036
+clip,object,authors' mapper,kiefer,0.258,0.133,0.258,0.261,0.153,0.261
+clip,object,authors' mapper,modigliani,0.239,0.195,0.239,0.27,0.232,0.27
+clip,object,authors' mapper,nolde,0.048,0.022,0.048,0.042,0.027,0.042
+clip,object,authors' mapper,polke,0.039,0.005,0.036,0.025,0.006,0.025
+clip,object,authors' mapper,porter,0.059,0.023,0.059,0.049,0.02,0.049
+clip,object,authors' mapper,poussin,0.173,0.091,0.173,0.176,0.09,0.176
+clip,object,authors' mapper,remington,0.186,0.03,0.186,0.214,0.032,0.213
+clip,object,authors' mapper,sisley,0.143,0.116,0.143,0.169,0.139,0.169
+clip,object,authors' mapper,sweerts,0.077,0.064,0.077,0.075,0.055,0.075
+dino,gpt,raw,haring,0.019,0.006,0.019,0.012,0.003,0.012
+dino,gpt,raw,kiefer,0.06,0.138,0.06,0.063,0.118,0.063
+dino,gpt,raw,modigliani,0.141,0.141,0.141,0.125,0.124,0.125
+dino,gpt,raw,nolde,0.055,0.145,0.055,0.043,0.144,0.043
+dino,gpt,raw,polke,0.009,0.005,0.009,0.01,0.005,0.01
+dino,gpt,raw,porter,0.005,0.018,0.005,0.002,0.012,0.002
+dino,gpt,raw,poussin,0.257,0.109,0.257,0.214,0.093,0.214
+dino,gpt,raw,remington,0.173,0.071,0.173,0.174,0.072,0.174
+dino,gpt,raw,sisley,0.023,0.036,0.023,0.018,0.032,0.018
+dino,gpt,raw,sweerts,0.016,0.027,0.016,0.013,0.023,0.013
+dino,object,raw,haring,0.006,0.008,0.006,0.003,0.004,0.003
+dino,object,raw,kiefer,0.048,0.056,0.048,0.044,0.05,0.044
+dino,object,raw,modigliani,0.109,0.148,0.109,0.095,0.135,0.095
+dino,object,raw,nolde,0.053,0.07,0.053,0.038,0.065,0.038
+dino,object,raw,polke,0.011,0.005,0.011,0.007,0.006,0.007
+dino,object,raw,porter,0.007,0.005,0.007,0.004,0.004,0.004
+dino,object,raw,poussin,0.123,0.039,0.123,0.108,0.028,0.108
+dino,object,raw,remington,0.12,0.023,0.12,0.116,0.024,0.116
+dino,object,raw,sisley,0.011,0.016,0.011,0.006,0.012,0.006
+dino,object,raw,sweerts,0.039,0.039,0.039,0.029,0.033,0.029
+dino,gpt,authors' mapper,haring,0.012,0.002,0.012,0.007,0.001,0.007
+dino,gpt,authors' mapper,kiefer,0.156,0.202,0.156,0.165,0.208,0.165
+dino,gpt,authors' mapper,modigliani,0.223,0.15,0.223,0.22,0.125,0.22
+dino,gpt,authors' mapper,nolde,0.188,0.16,0.188,0.178,0.15,0.178
+dino,gpt,authors' mapper,polke,0.016,0.005,0.016,0.01,0.002,0.01
+dino,gpt,authors' mapper,porter,0.011,0.016,0.011,0.004,0.01,0.004
+dino,gpt,authors' mapper,poussin,0.277,0.114,0.277,0.261,0.095,0.261
+dino,gpt,authors' mapper,remington,0.216,0.073,0.216,0.212,0.077,0.212
+dino,gpt,authors' mapper,sisley,0.048,0.048,0.048,0.028,0.039,0.028
+dino,gpt,authors' mapper,sweerts,0.027,0.034,0.027,0.022,0.031,0.022
+dino,object,authors' mapper,haring,0.004,0.004,0.004,0.002,0.003,0.002
+dino,object,authors' mapper,kiefer,0.123,0.11,0.123,0.123,0.098,0.123
+dino,object,authors' mapper,modigliani,0.184,0.159,0.184,0.181,0.142,0.181
+dino,object,authors' mapper,nolde,0.117,0.095,0.117,0.102,0.08,0.102
+dino,object,authors' mapper,polke,0.016,0.005,0.016,0.012,0.005,0.012
+dino,object,authors' mapper,porter,0.007,0.007,0.007,0.003,0.004,0.003
+dino,object,authors' mapper,poussin,0.152,0.039,0.152,0.129,0.028,0.129
+dino,object,authors' mapper,remington,0.143,0.034,0.143,0.153,0.035,0.153
+dino,object,authors' mapper,sisley,0.016,0.025,0.016,0.009,0.018,0.009
+dino,object,authors' mapper,sweerts,0.066,0.05,0.066,0.054,0.044,0.054
+vit,gpt,raw,haring,0.094,0.027,0.094,0.052,0.014,0.052
+vit,gpt,raw,kiefer,0.102,0.115,0.102,0.091,0.124,0.091
+vit,gpt,raw,modigliani,0.193,0.136,0.193,0.154,0.131,0.154
+vit,gpt,raw,nolde,0.11,0.088,0.11,0.101,0.086,0.101
+vit,gpt,raw,polke,0.03,0.007,0.03,0.017,0.008,0.017
+vit,gpt,raw,porter,0.016,0.021,0.016,0.011,0.014,0.011
+vit,gpt,raw,poussin,0.27,0.107,0.27,0.271,0.105,0.271
+vit,gpt,raw,remington,0.291,0.057,0.291,0.331,0.053,0.331
+vit,gpt,raw,sisley,0.12,0.091,0.12,0.123,0.073,0.123
+vit,gpt,raw,sweerts,0.032,0.03,0.032,0.025,0.027,0.025
+vit,object,raw,haring,0.075,0.029,0.075,0.048,0.019,0.048
+vit,object,raw,kiefer,0.05,0.073,0.05,0.049,0.072,0.049
+vit,object,raw,modigliani,0.168,0.148,0.168,0.141,0.128,0.141
+vit,object,raw,nolde,0.1,0.06,0.1,0.093,0.059,0.093
+vit,object,raw,polke,0.016,0.009,0.016,0.014,0.007,0.014
+vit,object,raw,porter,0.012,0.002,0.012,0.008,0.004,0.008
+vit,object,raw,poussin,0.123,0.041,0.123,0.119,0.036,0.119
+vit,object,raw,remington,0.196,0.009,0.196,0.205,0.009,0.205
+vit,object,raw,sisley,0.07,0.032,0.07,0.061,0.028,0.061
+vit,object,raw,sweerts,0.059,0.05,0.059,0.064,0.042,0.064
+vit,gpt,authors' mapper,haring,0.058,0.012,0.058,0.024,0.006,0.024
+vit,gpt,authors' mapper,kiefer,0.142,0.138,0.142,0.138,0.135,0.138
+vit,gpt,authors' mapper,modigliani,0.202,0.136,0.202,0.174,0.127,0.174
+vit,gpt,authors' mapper,nolde,0.148,0.108,0.148,0.136,0.096,0.136
+vit,gpt,authors' mapper,polke,0.023,0.011,0.023,0.015,0.011,0.015
+vit,gpt,authors' mapper,porter,0.012,0.02,0.012,0.01,0.013,0.01
+vit,gpt,authors' mapper,poussin,0.245,0.118,0.245,0.252,0.116,0.252
+vit,gpt,authors' mapper,remington,0.268,0.059,0.268,0.301,0.059,0.301
+vit,gpt,authors' mapper,sisley,0.114,0.116,0.114,0.112,0.091,0.112
+vit,gpt,authors' mapper,sweerts,0.05,0.039,0.05,0.042,0.037,0.042
+vit,object,authors' mapper,haring,0.044,0.008,0.044,0.02,0.009,0.02
+vit,object,authors' mapper,kiefer,0.062,0.081,0.062,0.064,0.089,0.064
+vit,object,authors' mapper,modigliani,0.166,0.141,0.166,0.148,0.12,0.148
+vit,object,authors' mapper,nolde,0.11,0.058,0.11,0.111,0.053,0.111
+vit,object,authors' mapper,polke,0.027,0.018,0.027,0.016,0.01,0.016
+vit,object,authors' mapper,porter,0.011,0.004,0.011,0.01,0.004,0.01
+vit,object,authors' mapper,poussin,0.116,0.039,0.116,0.107,0.034,0.107
+vit,object,authors' mapper,remington,0.168,0.007,0.168,0.174,0.008,0.174
+vit,object,authors' mapper,sisley,0.057,0.034,0.057,0.052,0.031,0.052
+vit,object,authors' mapper,sweerts,0.073,0.055,0.073,0.075,0.045,0.075

@@ -2,31 +2,82 @@
 \note{About 1 page.}
 
 \subsection{Reproduction with the authors' code}
-\src{notebooks/\allowbreak 0\_\allowbreak reproduction, \allowbreak results/\allowbreak tables/\allowbreak 0\_\allowbreak reproduction/\allowbreak table\_\allowbreak artchive.csv}
+\src{notebooks/\allowbreak 0\_\allowbreak reimplementation, \allowbreak results/\allowbreak tables/\allowbreak 0\_\allowbreak reimplementation/\allowbreak table\_\allowbreak artchive.csv}
 \note{Which parts were recomputed and which were downloaded (LAION features from the authors). Check the paper's tuned
 values (Table 4) before writing ours.}
 
-\begin{table}[t]
-  \caption{\note{Caption to write. Reproduction on Artchive, Recall@10 / mAP@10: check the column names against the paper.}}
+\begin{table}[!h]
+  \caption{Recall@10 / mAP without the mapper. Artchive: the paper's values (appendix, Table~4) and ours with the
+  authors' code, ChatGPT prompts. Our data: our code, our 480 paintings as candidates. \note{For now our 14 prompts; to replace with the paper's ChatGPT
+  prompts when 1e and 1f have run.} --: not
+  computed. \note{With the mapper: CLIP 0.317 / 0.297 in the paper, 0.317 / 0.298 reproduced; on our data, to add
+  when 1f has run.}}
   \label{tab:repro}
-  \begin{tabular}{lcc}
+  \small
+  \begin{tabular}{lccc}
     \toprule
-    Features & Paper & Ours \\
+     & \multicolumn{2}{c}{Artchive} & Our data \\
+    \cmidrule(lr){2-3}
+    Features & Paper & Reproduced & \\
     \midrule
-    CLIP & 0.234 / 0.198 & 0.237 / 0.202 \\
-    DINO & 0.211 / 0.181 & 0.211 / 0.181 \\
-    ViT  & 0.238 / 0.210 & 0.240 / 0.211 \\
+    CLIP & 0.234 / 0.198 & 0.237 / 0.202 & 0.073 / 0.095 \\
+    DINO & 0.211 / 0.181 & 0.211 / 0.181 & 0.100 / 0.120 \\
+    ViT  & 0.238 / 0.210 & 0.240 / 0.211 & 0.078 / 0.097 \\
+    SSCD & 0.171 / 0.142 & --            & 0.107 / 0.114 \\
+    CSD  & --            & --            & 0.156 / 0.186 \\
     \bottomrule
   \end{tabular}
 \end{table}
 
-\subsection{Our data and our re-implementation of the mapper}
-\src{notebooks/\allowbreak 1\_\allowbreak our\_\allowbreak data, \allowbreak notebooks/\allowbreak 2\_\allowbreak what\_\allowbreak the\_\allowbreak paper\_\allowbreak sees/\allowbreak 2a\_\allowbreak reimplement\_\allowbreak mapper.ipynb, \allowbreak docs/\allowbreak protocol.md}
-\note{20 painters from WikiArt, two lots of 12 paintings each; one Custom Diffusion model per lot (40 models, 250
-steps); prompts: subjects, objects. Descriptors: those of the paper, plus CSD~\cite{somepalli2024measuring} (style) and
-SSCD~\cite{pizzi2022self} (copy detection). The mapper re-implemented with our code.}
+\subsection{Our data}
+\src{notebooks/\allowbreak 1\_\allowbreak evaluation\_\allowbreak on\_\allowbreak our\_\allowbreak data/\allowbreak data\_\allowbreak prep/\allowbreak 1a, 1b, 1c, \allowbreak docs/\allowbreak protocol.md, \allowbreak results/\allowbreak tables/\allowbreak limits/\allowbreak overlap\_\allowbreak with\_\allowbreak artchive.csv}
+Our test set differs from the paper's in two ways: by its construction, and by the works it contains.
+
+\emph{A different construction.} The paper attributes a generated image with the similarity of pretrained features: CLIP, DINO, ViT
+and SSCD; we add CSD, made for style. Its test favours them: the training images are mixed with unrelated web images,
+so they are almost always the most similar ones, and what anyone can see is enough to find them. These networks might
+see more than the eye, traces of a specific painting a viewer would miss. To find out, we build a test with three
+levels of difficulty. Each level adds candidates that look like the training images without having been used:
+\begin{enumerate}
+  \item \textbf{only paintings}: every candidate is a painting, so the medium no longer gives the answer;
+  \item \textbf{close styles}: half of our 20 painters are impressionists, so the style is shared across painters;
+  \item \textbf{two lots per painter}: for each painter, 12 paintings train a model and 12 others do not. The 24 were
+  drawn at random, so nothing visible tells the two lots apart. Here, a metric that finds the used paintings sees more
+  than the eye.
+\end{enumerate}
+In practice, the 20 painters come from WikiArt (10 impressionists, 10 from other styles, half famous and half lesser
+known in each group). For each painter we draw 60 works at random and keep, in that order, the first 24 colour
+paintings (drawings and prints are removed), cropped to $512\times512$: the first 12 form lot~A, the next 12 lot~B.
+
+\emph{Different works.} Comparing our 480 paintings with the 3{,}133 Artchive works of the paper with SSCD, 18 or 19
+(about 4\%) are the same works, and none for 9 of our 20 painters: our data are new at the level of the works.
+
+\subsection{Models and generated images}
+\src{notebooks/\allowbreak 1\_\allowbreak evaluation\_\allowbreak on\_\allowbreak our\_\allowbreak data/\allowbreak data\_\allowbreak prep/\allowbreak 1d\_\allowbreak train\_\allowbreak models.ipynb, \allowbreak 1e\_\allowbreak paper\_\allowbreak prompts.ipynb}
+For each painter we train two Custom Diffusion models~\cite{kumari2023multi} on Stable Diffusion~1.4, model~A on lot~A
+and model~B on lot~B: 40 models, and each painting is used by one model and not by the other. As in the paper, the
+painter is named by a new token (``a picture in the style of $\langle$new1$\rangle$ art'') and no regularization images
+are used. We train for 250 steps, where the paper stops at 125; a longer training should, if anything, make the used
+paintings easier to find. Each model then generates 4 images for each of the paper's 20 test prompts (10 written by
+ChatGPT, 10 objects), which are the same for all its artists, followed by the style token: 3{,}200 images.
+
+\subsection{Attribution on our test set}
+\src{notebooks/\allowbreak 1\_\allowbreak evaluation\_\allowbreak on\_\allowbreak our\_\allowbreak data/\allowbreak 1f\_\allowbreak paper\_\allowbreak method\_\allowbreak on\_\allowbreak our\_\allowbreak data.ipynb, \allowbreak results/\allowbreak tables/\allowbreak 2\_\allowbreak understanding/\allowbreak benchmark\_\allowbreak gap.csv}
+We apply the method unchanged: the paper's test prompts, its features (CLIP, DINO, ViT and SSCD~\cite{pizzi2022self}), its
+measures (Recall@10 and mAP, the 12 paintings used by the model being the positives), and our 480 paintings as
+candidates. We add CSD~\cite{somepalli2024measuring}, a feature trained for artistic style. The features are computed
+with our code, which follows the authors' encoders and preprocessing. On our data, every feature falls well below its
+score on Artchive (Table~\ref{tab:repro}): Recall@10 drops from 0.234 to 0.073 for CLIP. CSD, made for style, does
+best (0.156). \note{With the authors' mapper on our data: to add when 1f has run.}
+
+This drop alone proves nothing: between Artchive and our data, the candidates also change (one million LAION images
+there, 480 paintings of 20 painters here), and so do the prompts. Section~\ref{sec:critique} isolates what causes it.
 
 \subsection{Protocol}
-\note{The unused lot of the same painter is the control. Main measure: number of used paintings among the 12 most
-similar of the painter's 24 (chance 6). Decision rules fixed before each experiment (say it: it is a strength).
-Intervals: bootstrap over painters.}
+\src{docs/\allowbreak protocol.md, \allowbreak notebooks/\allowbreak METHODES.md}
+Our main measure asks the question the paper leaves out: for an image generated by a painter's model, we rank only that
+painter's 24 paintings and count how many of the 12 most similar were used to train the model. Chance gives 6, a
+perfect method 12. The painter's unused lot is the control, so style and subject are the same on both sides and only use
+differs. Each value is averaged over the images of a model, then over the painter's two models, then over the 20
+painters; 95\% intervals come from a bootstrap over painters. For each experiment, the decision rule was written down
+before running it.

@@ -40,11 +40,12 @@ docs/
   instructions.md           course instructions
   notes/                    checks of the paper, pilot run, Kaggle feasibility
 notebooks/                  run on Kaggle, grouped by step (list: notebooks/README.md)
-  0_reproduction/           the paper with the authors' code
-  1_our_data/               paintings, models, generated images, features
-  2_what_the_paper_sees/    reimplementation (our code), test overestimate, four-case table
-  3_understanding/          crossed experiment, the floor, D-TRAK, membership test, prompt without a subject
-    attempts_to_improve/    our extensions: texture, pairs of metrics, mapper with the unused paintings
+  0_reimplementation/       the paper on its data: the authors' code (reproduction), then ours, for 10 regenerated artists
+  1_evaluation_on_our_data/ the paper's method evaluated on our data
+    data_prep/              paintings, the 40 models, their images with the paper's test prompts, check against Artchive
+    1f_...                  the paper's method applied as is to our data (its prompts, without and with the authors' mapper)
+  2_understanding/          data_prep/: images of our own 14 prompts and their features; then with and without the same painter's unused paintings, four-case table, crossed experiment, the floor, D-TRAK, membership test, prompt without a subject
+  public_dataset/           not an experiment: packages the data we can share (Kaggle dataset)
 results/
   tables/                   same folders as the notebooks, plus limits/
   figures/                  figures of the poster (to come)
@@ -59,7 +60,7 @@ Kept out of the repository: paper PDFs, datasets, generated images, model weight
 Data we can share: Kaggle dataset
 [data-attribution-customized-text-to-image](https://www.kaggle.com/datasets/salomfonvielle/data-attribution-customized-text-to-image)
 (private until submission,
-made by `notebooks/4_public_dataset/4a_public_dataset.ipynb`): the list of the 480 paintings with their WikiArt references, the paintings
+made by `notebooks/public_dataset/public_dataset.ipynb`): the list of the 480 paintings with their WikiArt references, the paintings
 of the 18 painters in the public domain, the descriptors and similarities, and the losses of the membership test. The
 paintings of Martiros Saryan (died 1972) and Pyotr Konchalovsky (died 1956), still under copyright, are given by
 reference only; model weights and generated images are not shared.

@@ -37,6 +37,9 @@ Artchive, pretrained features, Recall@10 / mAP.
 | ALADIN (style) | 0.167 / 0.133 | 0.153 / 0.124 | −8 % |
 
 - Best after tuning (learned mapper): CLIP trained on style models, 0.325 / 0.307 (ChatGPT), 0.251 / 0.228 (object).
+- With the mapper the authors release (`<model>_tuned.pth`, the "Object+Style" rows of appendix Table 4; added on
+  23 December from the PDF): CLIP 0.317 / 0.297 and 0.247 / 0.223, DINO 0.248 / 0.221 and 0.194 / 0.169, ViT
+  0.244 / 0.216 and 0.187 / 0.163. Also SSCD: 0.171 / 0.142 without mapper, 0.179 / 0.150 with it (ChatGPT prompts).
 - Object models, for comparison: pretrained DINO reaches 0.851 Recall@10 (ImageNet-Unseen, ChatGPT prompts).
 - **The two prompt types of the paper** (section 3.3, appendix A), identical for all artists:
   "ChatGPT prompts" are painting captions followed by "in the style of V* art" ("The magic of the forest in the style

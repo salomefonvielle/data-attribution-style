@@ -1,0 +1,7 @@
+run,gpt_recall@10,gpt_mAP,object_recall@10,object_mAP,paper_gpt_recall@10,paper_gpt_mAP,paper_object_recall@10,paper_object_mAP
+clip_pretrained,0.237,0.202,0.178,0.147,0.234,0.198,0.175,0.144
+clip_tuned,0.317,0.298,0.247,0.223,0.317,0.297,0.247,0.223
+dino_pretrained,0.211,0.181,0.162,0.136,0.211,0.181,0.162,0.136
+dino_tuned,0.248,0.222,0.194,0.17,0.248,0.221,0.194,0.169
+vit_pretrained,0.24,0.211,0.185,0.162,0.238,0.21,0.184,0.161
+vit_tuned,0.244,0.216,0.187,0.163,0.244,0.216,0.187,0.163
