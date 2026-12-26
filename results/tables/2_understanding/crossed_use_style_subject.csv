@@ -1,73 +1,57 @@
 comparison,descriptor,prob_first_ranked_higher,ci_low,ci_high,n_images
 "use, same subject (U+ vs N+)",clip_b16,0.578,0.550,0.606,392
-"use, same subject (U+ vs N+)",clip_b32,0.556,0.530,0.578,392
-"use, same subject (U+ vs N+)",csd,0.585,0.548,0.623,392
-"use, same subject (U+ vs N+)",dino,0.594,0.565,0.623,392
-"use, same subject (U+ vs N+)",sscd,0.610,0.570,0.649,392
-"use, same subject (U+ vs N+)",texture_gram,0.575,0.548,0.611,392
-"use, same subject (U+ vs N+)",texture_meanstd,0.564,0.541,0.593,392
-"use, same subject (U+ vs N+)",vit,0.574,0.543,0.611,392
-"use, other subject (U- vs N-)",clip_b16,0.527,0.519,0.535,960
-"use, other subject (U- vs N-)",clip_b32,0.520,0.511,0.531,960
-"use, other subject (U- vs N-)",csd,0.551,0.537,0.567,960
-"use, other subject (U- vs N-)",dino,0.546,0.534,0.558,960
-"use, other subject (U- vs N-)",sscd,0.557,0.543,0.572,960
+"use, same subject (U+ vs N+)",clip_b32,0.556,0.531,0.577,392
+"use, same subject (U+ vs N+)",csd,0.585,0.550,0.621,392
+"use, same subject (U+ vs N+)",dino,0.594,0.566,0.622,392
+"use, same subject (U+ vs N+)",sscd,0.610,0.573,0.650,392
+"use, same subject (U+ vs N+)",texture_gram,0.575,0.547,0.609,392
+"use, same subject (U+ vs N+)",texture_meanstd,0.564,0.540,0.592,392
+"use, same subject (U+ vs N+)",vit,0.574,0.543,0.610,392
+"use, other subject (U- vs N-)",clip_b16,0.527,0.518,0.535,960
+"use, other subject (U- vs N-)",clip_b32,0.520,0.511,0.530,960
+"use, other subject (U- vs N-)",csd,0.551,0.536,0.567,960
+"use, other subject (U- vs N-)",dino,0.546,0.534,0.557,960
+"use, other subject (U- vs N-)",sscd,0.557,0.542,0.572,960
 "use, other subject (U- vs N-)",texture_gram,0.534,0.523,0.546,960
 "use, other subject (U- vs N-)",texture_meanstd,0.536,0.524,0.547,960
 "use, other subject (U- vs N-)",vit,0.524,0.514,0.535,960
-"style, same subject (N+ vs O+)",clip_b16,0.716,0.642,0.783,484
-"style, same subject (N+ vs O+)",clip_b32,0.717,0.647,0.783,484
-"style, same subject (N+ vs O+)",csd,0.781,0.705,0.847,484
-"style, same subject (N+ vs O+)",dino,0.689,0.609,0.758,484
-"style, same subject (N+ vs O+)",sscd,0.657,0.599,0.718,484
-"style, same subject (N+ vs O+)",texture_gram,0.641,0.572,0.706,484
-"style, same subject (N+ vs O+)",texture_meanstd,0.640,0.571,0.707,484
-"style, same subject (N+ vs O+)",vit,0.642,0.565,0.714,484
-"style, other subject (N- vs O-)",clip_b16,0.680,0.626,0.734,960
-"style, other subject (N- vs O-)",clip_b32,0.675,0.627,0.725,960
-"style, other subject (N- vs O-)",csd,0.774,0.716,0.830,960
-"style, other subject (N- vs O-)",dino,0.661,0.601,0.722,960
-"style, other subject (N- vs O-)",sscd,0.636,0.596,0.680,960
-"style, other subject (N- vs O-)",texture_gram,0.643,0.591,0.695,960
-"style, other subject (N- vs O-)",texture_meanstd,0.645,0.592,0.699,960
-"style, other subject (N- vs O-)",vit,0.620,0.572,0.669,960
-"subject, other painters (O+ vs O-)",clip_b16,0.800,0.775,0.823,960
-"subject, other painters (O+ vs O-)",clip_b32,0.802,0.779,0.825,960
-"subject, other painters (O+ vs O-)",csd,0.697,0.674,0.721,960
-"subject, other painters (O+ vs O-)",dino,0.764,0.740,0.785,960
+"style, same subject (N+ vs O+)",clip_b16,0.716,0.646,0.780,484
+"style, same subject (N+ vs O+)",clip_b32,0.717,0.651,0.780,484
+"style, same subject (N+ vs O+)",csd,0.781,0.707,0.847,484
+"style, same subject (N+ vs O+)",dino,0.689,0.611,0.756,484
+"style, same subject (N+ vs O+)",sscd,0.657,0.601,0.717,484
+"style, same subject (N+ vs O+)",texture_gram,0.641,0.571,0.706,484
+"style, same subject (N+ vs O+)",texture_meanstd,0.640,0.571,0.705,484
+"style, same subject (N+ vs O+)",vit,0.642,0.566,0.714,484
+"style, other subject (N- vs O-)",clip_b16,0.680,0.628,0.733,960
+"style, other subject (N- vs O-)",clip_b32,0.675,0.629,0.724,960
+"style, other subject (N- vs O-)",csd,0.774,0.717,0.829,960
+"style, other subject (N- vs O-)",dino,0.661,0.599,0.721,960
+"style, other subject (N- vs O-)",sscd,0.636,0.598,0.679,960
+"style, other subject (N- vs O-)",texture_gram,0.643,0.589,0.693,960
+"style, other subject (N- vs O-)",texture_meanstd,0.645,0.590,0.696,960
+"style, other subject (N- vs O-)",vit,0.620,0.573,0.665,960
+"subject, other painters (O+ vs O-)",clip_b16,0.800,0.777,0.822,960
+"subject, other painters (O+ vs O-)",clip_b32,0.802,0.779,0.824,960
+"subject, other painters (O+ vs O-)",csd,0.697,0.674,0.719,960
+"subject, other painters (O+ vs O-)",dino,0.764,0.741,0.784,960
 "subject, other painters (O+ vs O-)",sscd,0.590,0.573,0.606,960
-"subject, other painters (O+ vs O-)",texture_gram,0.655,0.632,0.676,960
-"subject, other painters (O+ vs O-)",texture_meanstd,0.652,0.629,0.674,960
-"subject, other painters (O+ vs O-)",vit,0.812,0.787,0.835,960
-"subject, same painter (N+ vs N-)",clip_b16,0.762,0.682,0.825,484
-"subject, same painter (N+ vs N-)",clip_b32,0.772,0.697,0.833,484
-"subject, same painter (N+ vs N-)",csd,0.655,0.574,0.730,484
-"subject, same painter (N+ vs N-)",dino,0.731,0.659,0.796,484
-"subject, same painter (N+ vs N-)",sscd,0.587,0.534,0.639,484
-"subject, same painter (N+ vs N-)",texture_gram,0.610,0.544,0.676,484
-"subject, same painter (N+ vs N-)",texture_meanstd,0.608,0.541,0.674,484
-"subject, same painter (N+ vs N-)",vit,0.746,0.662,0.827,484
-subject trap (N+ vs U-),clip_b16,0.739,0.660,0.801,484
-subject trap (N+ vs U-),clip_b32,0.756,0.685,0.814,484
-subject trap (N+ vs U-),csd,0.608,0.536,0.676,484
-subject trap (N+ vs U-),dino,0.684,0.610,0.750,484
-subject trap (N+ vs U-),sscd,0.527,0.471,0.584,484
-subject trap (N+ vs U-),texture_gram,0.572,0.502,0.639,484
-subject trap (N+ vs U-),texture_meanstd,0.565,0.498,0.632,484
-subject trap (N+ vs U-),vit,0.725,0.645,0.801,484
-"use, objects (U vs N)",clip_b16,0.514,0.508,0.521,1280
-"use, objects (U vs N)",clip_b32,0.512,0.507,0.517,1280
-"use, objects (U vs N)",csd,0.551,0.539,0.564,1280
-"use, objects (U vs N)",dino,0.541,0.532,0.550,1280
-"use, objects (U vs N)",sscd,0.545,0.535,0.555,1280
-"use, objects (U vs N)",texture_gram,0.538,0.530,0.546,1280
-"use, objects (U vs N)",texture_meanstd,0.540,0.532,0.547,1280
-"use, objects (U vs N)",vit,0.530,0.520,0.540,1280
-"style, objects (N vs O)",clip_b16,0.602,0.547,0.670,1280
-"style, objects (N vs O)",clip_b32,0.587,0.523,0.657,1280
-"style, objects (N vs O)",csd,0.731,0.675,0.788,1280
-"style, objects (N vs O)",dino,0.639,0.583,0.700,1280
-"style, objects (N vs O)",sscd,0.604,0.570,0.641,1280
-"style, objects (N vs O)",texture_gram,0.631,0.582,0.688,1280
-"style, objects (N vs O)",texture_meanstd,0.636,0.587,0.693,1280
-"style, objects (N vs O)",vit,0.619,0.578,0.669,1280
+"subject, other painters (O+ vs O-)",texture_gram,0.655,0.633,0.675,960
+"subject, other painters (O+ vs O-)",texture_meanstd,0.652,0.630,0.673,960
+"subject, other painters (O+ vs O-)",vit,0.812,0.789,0.834,960
+"subject, same painter (N+ vs N-)",clip_b16,0.762,0.686,0.828,484
+"subject, same painter (N+ vs N-)",clip_b32,0.772,0.705,0.836,484
+"subject, same painter (N+ vs N-)",csd,0.655,0.572,0.726,484
+"subject, same painter (N+ vs N-)",dino,0.731,0.657,0.799,484
+"subject, same painter (N+ vs N-)",sscd,0.587,0.537,0.636,484
+"subject, same painter (N+ vs N-)",texture_gram,0.610,0.549,0.673,484
+"subject, same painter (N+ vs N-)",texture_meanstd,0.608,0.546,0.673,484
+"subject, same painter (N+ vs N-)",vit,0.746,0.665,0.823,484
+subject trap (N+ vs U-),clip_b16,0.739,0.664,0.803,484
+subject trap (N+ vs U-),clip_b32,0.756,0.692,0.815,484
+subject trap (N+ vs U-),csd,0.608,0.535,0.673,484
+subject trap (N+ vs U-),dino,0.684,0.614,0.752,484
+subject trap (N+ vs U-),sscd,0.527,0.472,0.580,484
+subject trap (N+ vs U-),texture_gram,0.572,0.506,0.638,484
+subject trap (N+ vs U-),texture_meanstd,0.565,0.500,0.631,484
+subject trap (N+ vs U-),vit,0.725,0.648,0.799,484

@@ -1,6 +1,6 @@
 # Les outils communs des notebooks d'analyse
 
-Les notebooks d'analyse (1f, 2c, 2d, 2e à 2i) utilisent les mêmes mots, les mêmes mesures et le même calcul d'intervalles.
+Les notebooks d'analyse (1g, 2c à 2e et 3a à 3c) utilisent les mêmes mots, les mêmes mesures et le même calcul d'intervalles.
 Ce fichier les explique une fois pour toutes. Chaque notebook garde seulement ce qui lui est propre et renvoie ici,
 par exemple « voir METHODES.md, section 5 ».
 
@@ -25,7 +25,7 @@ Attention : dans les notebooks, le mot « tableau » sert aussi pour un **tablea
 
 **Image.** Une image est toujours une image **générée** par Stable Diffusion 1.4, jamais une vraie œuvre.
 
-**Les deux modèles d'un peintre.** Pour chaque peintre, on entraîne deux modèles Custom Diffusion (notebook 1d) :
+**Les deux modèles d'un peintre.** Pour chaque peintre, on entraîne deux modèles Custom Diffusion (notebook 1e) :
 - le **modèle A**, entraîné sur les 12 tableaux du lot A ;
 - le **modèle B**, entraîné sur les 12 tableaux du lot B.
 
@@ -61,7 +61,7 @@ Les images `none` montrent ce que donne le prompt seul. En tout : 40 modèles pr
 
 Le `pid` est l'identifiant d'un prompt : `s_` pour un sujet, `o_` pour un objet.
 
-**`MAIN`.** Les images étudiées par les notebooks 2c, 2d, 2e et 2f : celles de nos **40 modèles principaux**
+**`MAIN`.** Les images étudiées par les notebooks 2c, 2d et 2e : celles de nos **40 modèles principaux**
 (`cell == 'model'`, 250 étapes). 40 modèles × 56 images = **2 240 images**. `MAIN` laisse de côté les modèles de
 l'expérience annexe et les images de Stable Diffusion de base (`name` et `none`).
 
@@ -78,7 +78,7 @@ il est grand, plus les deux images se ressemblent pour ce descripteur.
 
 **Calculé une seule fois.** Le notebook 2b, sur GPU, calcule les vecteurs des 480 tableaux et des 3 808 images, et la
 similarité de chaque image avec chaque tableau. Les notebooks d'analyse relisent seulement ces fichiers (section 6) :
-ils n'ont pas besoin de GPU. Le notebook 2i est une exception : il génère ses propres images et recalcule cinq
+ils n'ont pas besoin de GPU. Le notebook 3a est une exception : il génère ses propres images et recalcule cinq
 descripteurs avec le code de 2b.
 
 **Les huit descripteurs** (nom dans les fichiers, et ce qu'il regarde) :
@@ -105,7 +105,7 @@ c'est les trier de la plus grande similarité à la plus petite. Le **rang** d'u
 plus semblable. Exemple : pour une image « a bicycle » du modèle A de Monet, on regarde si les 12 tableaux du lot A de
 Monet arrivent en tête.
 
-Certaines mesures classent les 480 tableaux (Recall@10 et mAP, notebooks 1f et 2c ; la provenance des 12 premiers, notebook 2f). D'autres ne classent que
+Certaines mesures classent les 480 tableaux (Recall@10 et mAP, notebook 1g ; la provenance des 12 premiers, notebook 2e). D'autres ne classent que
 les **24 tableaux du peintre de l'image** (la mesure principale et la mesure par paires) : c'est là qu'est la vraie
 question du projet, puisque les 24 ont le même peintre, donc le même style.
 
@@ -116,7 +116,7 @@ sont dans le lot A de Monet, Recall@10 = 3/12 = 0,25. Au mieux 10/12 = 0,83, pui
 
 Repères avec nos 480 candidats (`docs/protocol.md`) : 0,02 au hasard ; 0,42 si la métrique trouve le bon peintre mais
 range ses 24 tableaux au hasard (en moyenne, la moitié des 10 premiers ont servi : 5/12). On garde Recall@10 seulement
-pour comparer avec le papier (notebook 2c).
+pour comparer avec le papier (notebook 1g).
 
 ### 3.3. mAP et average precision (une mesure du papier)
 
@@ -141,8 +141,8 @@ Pourquoi 12 : c'est la taille d'un lot. Ce seul nombre donne aussi le tableau à
 Si k des 12 premiers ont servi : k vrais positifs, 12 − k faux positifs ; parmi les 12 derniers, 12 − k faux négatifs
 et k vrais négatifs.
 
-Le notebook 2d l'écrit comme une part (0,5 au hasard) ; multipliée par 12, elle donne le nombre sur 12. Les notebooks
-2g, 2h et 2i l'appellent `top12` ou `used_among_12`.
+Le notebook 2c l'écrit comme une part (0,5 au hasard) ; multipliée par 12, elle donne le nombre sur 12. Les notebooks
+3b, 3c et 3a l'appellent `top12` ou `used_among_12`.
 
 ### 3.5. La mesure par paires et l'effet de l'entraînement
 
@@ -154,7 +154,7 @@ tableau non utilisé :
 - 1 : elle classe toujours le tableau utilisé avant.
 
 En statistique, c'est l'aire sous la courbe ROC (AUC) : d'où les noms `auc`, `auc_sets`, `auc_subset` dans le code.
-Elle regarde les 24 rangs, alors que la mesure principale ne regarde que la coupure à 12. Le notebook 2e applique la
+Elle regarde les 24 rangs, alors que la mesure principale ne regarde que la coupure à 12. Le notebook 2d applique la
 même idée à d'autres groupes de tableaux (ses « cases »).
 
 **L'effet de l'entraînement.** Supposons que, par hasard, le lot A de Monet contienne ses tableaux les plus
@@ -166,7 +166,7 @@ l'entraînement y soit pour rien. On compare donc les deux modèles :
   pas de l'entraînement fait monter `a` et `b` de la même façon, et la différence l'annule.
 
 La part « utilisé avant non utilisé » s'écrit alors (a + (1 − b)) / 2 = 0,5 + effet / 2 : elle dit la même chose sur
-une autre échelle. Le notebook 2d fait la même chose avec la part du lot A parmi les 12 premiers, à la place de la
+une autre échelle. Le notebook 2c fait la même chose avec la part du lot A parmi les 12 premiers, à la place de la
 mesure par paires.
 
 ### 3.6. Les repères au hasard
@@ -179,7 +179,7 @@ mesure par paires.
 | Mesure par paires | 0,5 | 1 |
 | Effet de l'entraînement | 0 | 1 (a = 1 et b = 0) |
 | Niveau du peintre | 0,05 | 1 |
-| Notebook 2f : tableaux utilisés parmi les 12 premiers des 480 | 12 × 12 / 480 = 0,3 | 12 |
+| Notebook 2e : tableaux utilisés parmi les 12 premiers des 480 | 12 × 12 / 480 = 0,3 | 12 |
 
 ## 4. Sujets présents et absents
 
@@ -190,33 +190,34 @@ mesure par paires.
 - **présent** (`present`) : chacun des deux lots a **au moins 2** tableaux de ce genre ;
 - **absent** (`absent`) : **aucun** des 24 tableaux n'est de ce genre ;
 - **incertain** (`unclear`) : les autres cas ;
-- **objet** (`object`) : pour les 8 prompts d'objets, qu'aucun tableau ne montre.
 
 Exemples : 3 paysages dans le lot A et 2 dans le lot B : paysage présent. Aucun paysage : absent. 1 paysage dans le lot
 A et 4 dans le lot B : incertain. Le dépôt ne dit pas pourquoi le seuil est 2.
 
-Dans le code, c'est le tableau `STATUS` (20 peintres × 14 prompts), dans les notebooks 2d et 2f. Dans ces deux
-notebooks, seule la différence entre sujets et objets sert ; les statuts des sujets sont seulement affichés.
+Le tableau `STATUS` qui les calculait a été retiré des notebooks 2c et 2e le 26 décembre : il ne servait qu'à séparer
+sujets et objets, et ces notebooks n'utilisent plus que les 6 prompts de sujet.
 
 **Pourquoi c'est important : le piège du sujet.** Une image générée peut ressembler à un tableau pour deux raisons :
 - elle **montre la même chose** (le sujet, qui vient du prompt) ;
 - elle est **peinte de la même manière** (le style, qui vient de l'entraînement).
 
 Seule la seconde dit quelque chose de l'entraînement. Une métrique qui réagit au sujet classera en tête un tableau qui
-montre le sujet du prompt, même s'il n'a pas servi. Exemple (notebook 2e, prompts de sujets) : CLIP B/32 classe un
+montre le sujet du prompt, même s'il n'a pas servi. Exemple (notebook 2d, prompts de sujets) : CLIP B/32 classe un
 tableau **non utilisé** du peintre qui montre le sujet du prompt avant un tableau **utilisé** qui montre autre chose
 avec une probabilité de 0,76 ; SSCD, 0,53 seulement (intervalle [0,47, 0,58], qui contient 0,5). Un sujet absent ne favorise ni le lot A ni le lot B, puisque aucun des 24 tableaux
 ne le montre ; les objets vont plus loin : aucun des 480 tableaux ne les montre (notebook 2a).
 
 ## 5. Les intervalles : le bootstrap
 
-**Pourquoi un intervalle.** Nos résultats reposent sur 20 peintres et 14 prompts. Avec d'autres peintres ou d'autres
+**Pourquoi un intervalle.** Nos résultats reposent sur 20 peintres et quelques prompts (les 6 prompts de sujet dans 2c, 2d et
+2e). Avec d'autres peintres ou d'autres
 prompts, on aurait trouvé un chiffre un peu différent. L'**intervalle de confiance à 95 %** dit de combien.
 
 ### 5.1. D'abord, un seul chiffre
 
 1. Chaque mesure est calculée **image par image**.
-2. La fonction `table` range ces valeurs dans un tableau de **20 lignes (les peintres) × 14 colonnes (les prompts)**.
+2. La fonction `table` range ces valeurs dans un tableau de **20 lignes (les peintres) × 14 colonnes (les prompts)** ; dans 2c, 2d et 2e, il est ensuite réduit
+   aux 6 colonnes des sujets.
    Chaque case est la moyenne des images de ce peintre et de ce prompt. Exemple : la case (Monet, `s_landscape`) pour
    les images des modèles A est la moyenne des 4 images « a landscape painting » du modèle A de Monet. Une case sans
    image vaut `NaN` (« pas de valeur ») et elle est ignorée.
@@ -227,7 +228,8 @@ prompts, on aurait trouvé un chiffre un peu différent. L'**intervalle de confi
 
 On rejoue le calcul sur des échantillons imaginaires fabriqués à partir du nôtre :
 1. on tire au sort **20 peintres parmi nos 20, avec remise** : certains sortent deux fois, d'autres pas du tout ;
-2. pour chaque peintre tiré, on tire de même **14 prompts parmi ses 14**, avec remise ;
+2. pour chaque peintre tiré, on tire de même **autant de prompts qu'il y en a dans l'analyse, parmi eux**, avec remise
+   (depuis le 26 décembre, les notebooks 2c, 2d et 2e n'utilisent que les 6 prompts de sujet : 6 parmi 6) ;
 3. on recalcule le chiffre (`mean_pq`) sur ce tableau tiré au sort.
 
 On recommence **2 000 fois** (`B = 2000`). L'intervalle va du **2,5e au 97,5e centile** des 2 000 chiffres : il contient
@@ -255,24 +257,24 @@ les mêmes intervalles.
 **Les mêmes tirages pour tous les tableaux de même forme.** La fonction `resample` fait les tirages la première fois
 qu'elle voit un tableau d'une forme donnée (par exemple 20 × 14), les garde dans `_DRAWS`, puis réutilise exactement
 les mêmes pour tous les tableaux de cette forme. Un tableau d'une autre forme (par exemple 10 × 14, les seuls peintres
-célèbres, notebook 2d) reçoit ses propres tirages, faits la première fois qu'il apparaît.
+célèbres, notebook 2c) reçoit ses propres tirages, faits la première fois qu'il apparaît.
 
 **Les différences, tirage par tirage.** `est(f, *Ms)` applique `f` aux vrais tableaux (l'estimation), puis aux 2 000
 tirages (l'intervalle). Avec `est(diff, P, O)`, les deux tableaux `P` et `O` sont tirés avec les mêmes peintres et les
 mêmes prompts à chaque tirage : la différence est calculée tirage par tirage, on compare toujours les mêmes choses. Si
 l'intervalle de la différence ne contient pas 0, la différence est nette.
 
-**D'un notebook à l'autre.** Les notebooks 1f, 2c, 2d, 2e et 2f contiennent la même ligne
+**D'un notebook à l'autre.** Les notebooks 1g, 2c, 2d et 2e contiennent la même ligne
 (`B, RNG, _DRAWS = 2000, np.random.default_rng(20261221), {}`). Quand le premier tableau rééchantillonné a la même
 forme, ils font les mêmes tirages. Attention : ajouter un tirage au hasard avec `RNG` avant les calculs changerait les
 intervalles.
 
-### 5.4. La version simplifiée de 2g, 2h et 2i
+### 5.4. La version simplifiée de 3b, 3c et 3a
 
 Ces trois notebooks ne passent pas par le tableau peintre × prompt. Ils font la moyenne par peintre (sur ses deux
-modèles), puis tirent **seulement les peintres**, 2 000 fois, avec remise : 5 peintres parmi 5 dans le pilote de 2g,
-20 parmi 20 dans 2h et 2i. Leurs graines sont 20261222 (2g, 2h) et 20261223 (2i). Le notebook 2h n'a pas de prompt (il
-mesure une perte sur les tableaux eux-mêmes) et 2i n'en a qu'un ; 2g a les 14 prompts, et la raison de ne tirer que les
+modèles), puis tirent **seulement les peintres**, 2 000 fois, avec remise : 5 peintres parmi 5 dans le pilote de 3b,
+20 parmi 20 dans 3c et 3a. Leurs graines sont 20261222 (3b, 3c) et 20261223 (3a). Le notebook 3c n'a pas de prompt (il
+mesure une perte sur les tableaux eux-mêmes) et 3a n'en a qu'un ; 3b a les 14 prompts, et la raison de ne tirer que les
 peintres n'y est pas écrite. Le dépôt ne dit pas non plus pourquoi les graines changent.
 
 ## 6. Les fichiers communs
@@ -283,11 +285,11 @@ La sortie du notebook 2b (Kaggle `DL_06_extract_features`) contient :
 
 | Fichier | Contenu | Lu par |
 | --- | --- | --- |
-| `index_paintings.csv` | les 480 tableaux, un par ligne (peintre, lot, fichier, genre et style WikiArt, groupe, notoriété…) | 1f, 2c, 2d, 2e, 2f, 2g |
-| `index_generated.csv` | les 3 808 images, une par ligne (famille `cell`, modèle `tag`, peintre, lot, `steps`, prompt `pid`, numéro `rep`, fichier…) | 1f, 2c, 2d, 2e, 2f, 2g |
-| `sims/<descripteur>_generated_x_paintings.npy` | un tableau de 3 808 lignes (les images) × 480 colonnes (les tableaux) : la similarité de chaque image avec chaque tableau | 1f, 2c, 2d, 2e, 2f, 2g |
+| `index_paintings.csv` | les 480 tableaux, un par ligne (peintre, lot, fichier, genre et style WikiArt, groupe, notoriété…) | 1g, 2c, 2d, 2e, 3b |
+| `index_generated.csv` | les 3 808 images, une par ligne (famille `cell`, modèle `tag`, peintre, lot, `steps`, prompt `pid`, numéro `rep`, fichier…) | 1g, 2c, 2d, 2e, 3b |
+| `sims/<descripteur>_generated_x_paintings.npy` | un tableau de 3 808 lignes (les images) × 480 colonnes (les tableaux) : la similarité de chaque image avec chaque tableau | 1g, 2c, 2d, 2e, 3b |
 | `sims/<descripteur>_paintings_x_paintings.npy` | un tableau 480 × 480 : la similarité des tableaux entre eux | aucun notebook d'analyse (publié par `public_dataset`) |
-| `feats/<descripteur>_paintings.npy`, `feats/<descripteur>_generated.npy` | les vecteurs eux-mêmes (pas de `_generated` pour `texture_gram`, trop gros) | 1f |
+| `feats/<descripteur>_paintings.npy`, `feats/<descripteur>_generated.npy` | les vecteurs eux-mêmes (pas de `_generated` pour `texture_gram`, trop gros) | 1g |
 | `report.csv` | pour chaque descripteur : réussi ou non, dimension, durée | (copié par `public_dataset`) |
 
 **L'ordre des lignes compte.** Les fichiers `.npy` ne contiennent que des nombres. La ligne `i` d'un fichier de

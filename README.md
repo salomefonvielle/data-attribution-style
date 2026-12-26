@@ -43,8 +43,12 @@ notebooks/                  run on Kaggle, grouped by step (list: notebooks/READ
   0_reimplementation/       the paper on its data: the authors' code (reproduction), then ours, for 10 regenerated artists
   1_evaluation_on_our_data/ the paper's method evaluated on our data
     data_prep/              paintings, the 40 models, their images with the paper's test prompts, check against Artchive
-    1f_...                  the paper's method applied as is to our data (its prompts, without and with the authors' mapper)
-  2_understanding/          data_prep/: images of our own 14 prompts and their features; then with and without the same painter's unused paintings, four-case table, crossed experiment, the floor, D-TRAK, membership test, prompt without a subject
+    1g_...                  the paper's method applied as is to our data, then at three levels of difficulty
+    1h_...                  what Stable Diffusion already knew of famous painters, with the paper's prompts
+  2_understanding/          what the metrics react to
+    a_data_prep/            images of our own 14 prompts and their features
+    b_similarity/           four-case table, crossed experiment, the floor
+  3_beyond_similarity/      trying to do better: prompt without a subject, D-TRAK, membership test
   public_dataset/           not an experiment: packages the data we can share (Kaggle dataset)
 results/
   tables/                   same folders as the notebooks, plus limits/

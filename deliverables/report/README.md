@@ -7,8 +7,8 @@
   (`\note{...}`) and the notebooks and tables it draws on in green (`\src{...}`). Set `\draftfalse` at the top to hide
   them all before submission.
 - `refs.bib`: references (check each entry before submission).
-- Figures: put them in `results/figures/` with the names used in `sections/` (`fig_benchmark_gap.pdf`,
-  `fig_crossed.pdf`, `fig_all_methods.pdf`); a grey box shows each one that is still missing.
+- Figures: put them in `results/figures/` with the names used in `sections/` (`fig_crossed.pdf`,
+  `fig_all_methods.pdf`); a grey box shows each one that is still missing.
 
 Compile: `latexmk -pdf main.tex` (the `acmart` class is in TeX Live and on Overleaf). On Overleaf, upload this folder
 and `results/figures/` with the same relative paths.

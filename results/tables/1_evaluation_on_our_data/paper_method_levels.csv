@@ -1,0 +1,49 @@
+descriptor,method,prompts,level,candidates,n_candidates,recall10,recall10_chance,mAP,mAP_chance,used_in_top12,used_in_top12_chance
+clip_b32,raw,object,1,used lot + the 10 painters of the other group,252,"0.190 [0.140, 0.248]",0.04,"0.231 [0.172, 0.299]",0.067,"2.576 [1.897, 3.358]",0.57
+clip_b32,raw,object,2,used lot + the 9 other impressionists,228,"0.129 [0.099, 0.163]",0.044,"0.165 [0.132, 0.204]",0.074,"1.794 [1.379, 2.246]",0.63
+clip_b32,raw,object,3,the painter's 24 paintings,24,"0.444 [0.433, 0.454]",0.417,"0.591 [0.582, 0.600]",0.56,"6.336 [6.206, 6.474]",6.0
+clip_b32,authors' mapper,object,1,used lot + the 10 painters of the other group,252,"0.264 [0.198, 0.332]",0.04,"0.327 [0.241, 0.416]",0.067,"3.610 [2.705, 4.534]",0.57
+clip_b32,authors' mapper,object,2,used lot + the 9 other impressionists,228,"0.140 [0.108, 0.172]",0.044,"0.178 [0.138, 0.218]",0.073,"1.904 [1.479, 2.327]",0.63
+clip_b32,authors' mapper,object,3,the painter's 24 paintings,24,"0.444 [0.432, 0.457]",0.417,"0.596 [0.585, 0.609]",0.56,"6.329 [6.200, 6.446]",6.0
+csd,raw,object,1,used lot + the 10 painters of the other group,252,"0.283 [0.221, 0.354]",0.04,"0.341 [0.265, 0.430]",0.067,"3.811 [3.010, 4.730]",0.57
+csd,raw,object,2,used lot + the 9 other impressionists,228,"0.192 [0.145, 0.253]",0.044,"0.225 [0.169, 0.295]",0.073,"2.626 [2.004, 3.399]",0.63
+csd,raw,object,3,the painter's 24 paintings,24,"0.454 [0.442, 0.470]",0.417,"0.605 [0.594, 0.618]",0.561,"6.455 [6.289, 6.645]",6.0
+dino,raw,object,1,used lot + the 10 painters of the other group,252,"0.248 [0.183, 0.314]",0.04,"0.292 [0.214, 0.373]",0.067,"3.331 [2.475, 4.183]",0.57
+dino,raw,object,2,used lot + the 9 other impressionists,228,"0.172 [0.121, 0.230]",0.044,"0.208 [0.148, 0.277]",0.074,"2.304 [1.641, 3.054]",0.63
+dino,raw,object,3,the painter's 24 paintings,24,"0.459 [0.445, 0.473]",0.417,"0.619 [0.604, 0.636]",0.56,"6.516 [6.360, 6.669]",6.0
+dino,authors' mapper,object,1,used lot + the 10 painters of the other group,252,"0.297 [0.221, 0.368]",0.04,"0.357 [0.265, 0.445]",0.067,"3.999 [2.992, 4.978]",0.57
+dino,authors' mapper,object,2,used lot + the 9 other impressionists,228,"0.174 [0.124, 0.227]",0.044,"0.211 [0.153, 0.274]",0.073,"2.356 [1.693, 3.045]",0.63
+dino,authors' mapper,object,3,the painter's 24 paintings,24,"0.457 [0.443, 0.471]",0.417,"0.617 [0.602, 0.633]",0.561,"6.473 [6.319, 6.616]",6.0
+sscd,raw,object,1,used lot + the 10 painters of the other group,252,"0.208 [0.161, 0.258]",0.04,"0.236 [0.183, 0.292]",0.067,"2.763 [2.176, 3.386]",0.57
+sscd,raw,object,2,used lot + the 9 other impressionists,228,"0.170 [0.130, 0.216]",0.044,"0.194 [0.155, 0.241]",0.073,"2.289 [1.784, 2.860]",0.63
+sscd,raw,object,3,the painter's 24 paintings,24,"0.471 [0.456, 0.486]",0.417,"0.631 [0.616, 0.645]",0.561,"6.664 [6.487, 6.843]",6.0
+vit,raw,object,1,used lot + the 10 painters of the other group,252,"0.215 [0.159, 0.270]",0.04,"0.262 [0.198, 0.325]",0.067,"2.919 [2.162, 3.661]",0.57
+vit,raw,object,2,used lot + the 9 other impressionists,228,"0.124 [0.095, 0.153]",0.044,"0.159 [0.125, 0.191]",0.074,"1.677 [1.267, 2.056]",0.63
+vit,raw,object,3,the painter's 24 paintings,24,"0.440 [0.429, 0.451]",0.417,"0.599 [0.586, 0.613]",0.561,"6.291 [6.189, 6.408]",6.0
+vit,authors' mapper,object,1,used lot + the 10 painters of the other group,252,"0.222 [0.164, 0.277]",0.04,"0.273 [0.207, 0.336]",0.067,"3.048 [2.277, 3.791]",0.57
+vit,authors' mapper,object,2,used lot + the 9 other impressionists,228,"0.122 [0.094, 0.147]",0.044,"0.155 [0.123, 0.186]",0.073,"1.679 [1.279, 2.051]",0.63
+vit,authors' mapper,object,3,the painter's 24 paintings,24,"0.440 [0.429, 0.450]",0.417,"0.597 [0.585, 0.610]",0.561,"6.293 [6.191, 6.393]",6.0
+clip_b32,raw,gpt,1,used lot + the 10 painters of the other group,252,"0.265 [0.212, 0.319]",0.04,"0.310 [0.248, 0.374]",0.067,"3.536 [2.841, 4.260]",0.57
+clip_b32,raw,gpt,2,used lot + the 9 other impressionists,228,"0.167 [0.140, 0.197]",0.044,"0.199 [0.168, 0.233]",0.074,"2.264 [1.899, 2.650]",0.63
+clip_b32,raw,gpt,3,the painter's 24 paintings,24,"0.450 [0.440, 0.460]",0.417,"0.604 [0.593, 0.617]",0.56,"6.364 [6.234, 6.478]",6.0
+clip_b32,authors' mapper,gpt,1,used lot + the 10 painters of the other group,252,"0.332 [0.264, 0.404]",0.04,"0.402 [0.317, 0.491]",0.067,"4.464 [3.514, 5.443]",0.57
+clip_b32,authors' mapper,gpt,2,used lot + the 9 other impressionists,228,"0.171 [0.145, 0.196]",0.044,"0.208 [0.176, 0.239]",0.073,"2.326 [1.975, 2.661]",0.63
+clip_b32,authors' mapper,gpt,3,the painter's 24 paintings,24,"0.451 [0.437, 0.465]",0.417,"0.608 [0.593, 0.622]",0.56,"6.408 [6.252, 6.555]",6.0
+csd,raw,gpt,1,used lot + the 10 painters of the other group,252,"0.336 [0.275, 0.409]",0.04,"0.400 [0.325, 0.494]",0.067,"4.505 [3.724, 5.443]",0.57
+csd,raw,gpt,2,used lot + the 9 other impressionists,228,"0.212 [0.164, 0.273]",0.044,"0.245 [0.191, 0.317]",0.073,"2.871 [2.254, 3.644]",0.63
+csd,raw,gpt,3,the painter's 24 paintings,24,"0.461 [0.443, 0.481]",0.417,"0.614 [0.598, 0.630]",0.561,"6.503 [6.289, 6.728]",6.0
+dino,raw,gpt,1,used lot + the 10 painters of the other group,252,"0.293 [0.238, 0.348]",0.04,"0.349 [0.281, 0.417]",0.067,"3.875 [3.140, 4.605]",0.57
+dino,raw,gpt,2,used lot + the 9 other impressionists,228,"0.206 [0.167, 0.252]",0.044,"0.243 [0.197, 0.298]",0.074,"2.739 [2.222, 3.324]",0.63
+dino,raw,gpt,3,the painter's 24 paintings,24,"0.473 [0.453, 0.491]",0.417,"0.631 [0.609, 0.651]",0.56,"6.631 [6.391, 6.849]",6.0
+dino,authors' mapper,gpt,1,used lot + the 10 painters of the other group,252,"0.343 [0.280, 0.408]",0.04,"0.413 [0.334, 0.496]",0.067,"4.561 [3.711, 5.423]",0.57
+dino,authors' mapper,gpt,2,used lot + the 9 other impressionists,228,"0.203 [0.166, 0.243]",0.044,"0.245 [0.202, 0.292]",0.073,"2.740 [2.256, 3.240]",0.63
+dino,authors' mapper,gpt,3,the painter's 24 paintings,24,"0.472 [0.453, 0.489]",0.417,"0.630 [0.610, 0.650]",0.561,"6.664 [6.437, 6.870]",6.0
+sscd,raw,gpt,1,used lot + the 10 painters of the other group,252,"0.220 [0.178, 0.264]",0.04,"0.251 [0.207, 0.297]",0.067,"2.891 [2.382, 3.429]",0.57
+sscd,raw,gpt,2,used lot + the 9 other impressionists,228,"0.189 [0.158, 0.228]",0.044,"0.213 [0.180, 0.257]",0.073,"2.559 [2.155, 3.056]",0.63
+sscd,raw,gpt,3,the painter's 24 paintings,24,"0.484 [0.466, 0.502]",0.417,"0.642 [0.620, 0.662]",0.561,"6.796 [6.592, 7.000]",6.0
+vit,raw,gpt,1,used lot + the 10 painters of the other group,252,"0.257 [0.208, 0.306]",0.04,"0.314 [0.254, 0.377]",0.067,"3.473 [2.787, 4.185]",0.57
+vit,raw,gpt,2,used lot + the 9 other impressionists,228,"0.161 [0.137, 0.185]",0.044,"0.196 [0.170, 0.222]",0.074,"2.179 [1.846, 2.509]",0.63
+vit,raw,gpt,3,the painter's 24 paintings,24,"0.457 [0.442, 0.473]",0.417,"0.616 [0.598, 0.633]",0.561,"6.451 [6.265, 6.649]",6.0
+vit,authors' mapper,gpt,1,used lot + the 10 painters of the other group,252,"0.269 [0.218, 0.321]",0.04,"0.331 [0.270, 0.396]",0.067,"3.626 [2.924, 4.385]",0.57
+vit,authors' mapper,gpt,2,used lot + the 9 other impressionists,228,"0.161 [0.137, 0.186]",0.044,"0.197 [0.170, 0.223]",0.073,"2.164 [1.825, 2.510]",0.63
+vit,authors' mapper,gpt,3,the painter's 24 paintings,24,"0.457 [0.444, 0.471]",0.417,"0.615 [0.597, 0.632]",0.561,"6.447 [6.283, 6.613]",6.0

@@ -1,23 +1,73 @@
-\section{Leads}
+\section{Leads}\label{sec:leads}
 \note{About 1 page.}
 
-\subsection{Ask the model, not its images}
-\src{notebooks/\allowbreak 2\_\allowbreak understanding/\allowbreak 2h\_\allowbreak membership.ipynb, \allowbreak results/\allowbreak tables/\allowbreak 2\_\allowbreak understanding/\allowbreak membership\_\allowbreak summary.csv}
-\note{Denoising loss of the base model minus loss of the customized model: 11.0 of 12 [10.7, 11.35], AUC 0.972,
-every painter above 9.5. The model's loss alone: 6.1 (chance). Rule ($>8$) met. The third score was added after the
-first run: say it.}
+The metrics fail because they see what a viewer sees (Section~\ref{sec:critique}). We take the place of an auditor
+who, as in the paper, starts with generated images only, and try to do better by giving them a little more each time:
+choosing the prompt (Section~\ref{sec:prompt}), access to the weights (Section~\ref{sec:weights}), then a question
+asked to the model itself (Section~\ref{sec:membership}).
+
+\subsection{The auditor chooses the prompt}\label{sec:prompt}
+\src{notebooks/\allowbreak 3\_\allowbreak beyond\_\allowbreak similarity/\allowbreak 3a\_\allowbreak no\_\allowbreak subject\_\allowbreak prompt.ipynb; results/\allowbreak tables/\allowbreak 3\_\allowbreak beyond\_\allowbreak similarity/\allowbreak no\_\allowbreak subject\_\allowbreak summary.csv, \allowbreak no\_\allowbreak subject\_\allowbreak per\_\allowbreak painter.csv; \allowbreak 1\_\allowbreak evaluation\_\allowbreak on\_\allowbreak our\_\allowbreak data/\allowbreak paper\_\allowbreak method\_\allowbreak levels.csv}
+An auditor with access to the model, as a black box, can choose the prompt. The subject drew the metrics towards the
+paintings of that subject (Section~\ref{sec:react}). The most favourable choice is the training prompt itself,
+without a subject (``a picture in the style of $\langle$new1$\rangle$ art''): it puts the model where it learned its
+paintings. With 16 images per model, the error rate of the 10 impressionists falls only from 43--47\% with the paper's prompts
+(level~3 of Section~\ref{sec:levels}) to 41--46\% (Table~\ref{tab:metrics});
+the threshold fixed in advance was 33\% (8 of 12). One measure we had not planned does show a trace: the single most
+similar painting is a used one for 75 to 83\% of the images, against 50\% by chance. The model takes up one or two of
+its paintings, not the whole lot. Even in the most favourable case, an auditor with only images is wrong on about four
+designations out of ten.
+
+\begin{table}[!h]
+  \caption{Error rate: share of unused paintings among the 12 most similar of the painter's 24 (chance 50\%), for the
+  10 impressionists, with the paper's ChatGPT prompts (level~3 of Section~\ref{sec:levels}) and with the training
+  prompt alone.}
+  \label{tab:metrics}
+  \small
+  \begin{tabular}{lcc}
+    \toprule
+    Feature & Paper's prompts & No subject \\
+    \midrule
+    CLIP & 47\% & 46\% \\
+    DINO & 45\% & 43\% \\
+    ViT  & 46\% & 43\% \\
+    SSCD & 43\% & 41\% \\
+    CSD  & 46\% & 44\% \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Access to the weights}\label{sec:weights}
+\src{notebooks/\allowbreak 3\_\allowbreak beyond\_\allowbreak similarity/\allowbreak 3b\_\allowbreak dtrak.ipynb; results/\allowbreak tables/\allowbreak 3\_\allowbreak beyond\_\allowbreak similarity/\allowbreak dtrak\_\allowbreak pilot\_\allowbreak summary.csv}
+D-TRAK~\cite{zheng2024intriguing} does not compare images: through gradients, it estimates how much each painting
+moved the weights the model trained, and credits it with the generated images whose gradients point the same way. On
+a pilot of 5 painters, its error rate is 47\% [46, 48], no better than the features on the same images (45 to 48\%).
+Our rule, written before the pilot, was to extend it to the 20 painters only below 42\% (7 of 12). Access to the
+weights is not enough as long as the question starts from a generated image.
+
+\subsection{Ask the model about the paintings}\label{sec:membership}
+\src{notebooks/\allowbreak 3\_\allowbreak beyond\_\allowbreak similarity/\allowbreak 3c\_\allowbreak membership.ipynb; results/\allowbreak tables/\allowbreak 3\_\allowbreak beyond\_\allowbreak similarity/\allowbreak membership\_\allowbreak summary.csv}
+Instead of attributing an image, we present each of the painter's 24 paintings to the model: we add noise and measure
+how well the model removes it (its denoising loss). A model should do better on the paintings it was trained on. The
+loss alone is not enough: some paintings are easier to denoise for any model, and the error rate is 49\%, chance (the
+rule fixed in advance asked for 8 of 12). Compared with a model that has not seen the painting, the answer becomes
+clear. With the base Stable Diffusion, which is public, as the reference (its loss minus the customized model's), the
+error rate falls to 8\% [5, 11], and every painter is above 8 of 12; we added this score after the first run. With the
+painter's other model, trained on the other lot, it is 0\% for all 20 painters; no auditor has such a model, so this
+is an ideal bound.
 
 \begin{figure}[t]
-  \fig{fig_all_methods.pdf}{used among 12 for every method, chance at 6}
-  \caption{\note{caption}}
+  \fig{fig_all_methods.pdf}{error rate among the painter's 24 paintings for every method, chance at 50\%}
+  \caption{Error rate of every method: share of unused paintings among the 12 it designates in the painter's 24
+  (chance 50\%), with 95\% intervals. Blue: from generated images (best feature, D-TRAK on 5 painters); orange: from
+  the model, its denoising loss alone or against a reference model. The other model is an ideal bound.}
   \label{fig:methods}
 \end{figure}
 
 \subsection{What it means for an audit}
-\note{Auditing from generated images alone seems insufficient; access to the model (a forward pass and a reference
-model) helps a lot. Do not claim that white-box access is necessary: D-TRAK is white-box and fails, the difference is
-querying the work itself.}
-
-\subsection{Limits and next steps}
-\note{12 paintings per model, 250 steps (favourable case), one base model, D-TRAK on 5 painters only, LAION features
-not recomputed. Next: longer training, more works, no reference model.}
+An auditor needs more than images: the weights, a reference model, and a question about the work itself rather than
+about a generated image. White-box access alone is not the answer, since D-TRAK has it and fails. The answer is also
+narrower: it says whether a painting was used, not which paintings influenced a given image. The two coincide for an
+artist who asks whether their works were used. \note{Limits: 12 paintings per model and 250 steps, a setting
+favourable to memorisation; one base model; D-TRAK on 5 painters only. Next: more paintings per model, other training
+lengths, the unlearning-based attribution of the same authors~\cite{wang2024unlearning}.}
