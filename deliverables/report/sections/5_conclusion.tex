@@ -1,3 +1,20 @@
 \section{Conclusion}
-\note{Half a column: resemblance is not use; proving that a work was used requires querying the model; link with
-copyright.}
+The paper equates used, influential and similar. On our test, where unused paintings look like the used ones, the
+three come apart. The benchmark's score follows style and subject: the metrics tell apart paintings that have no
+influence, by their style and their subject, and even rank an unused painting showing the subject above a used one. Its reference is
+presence, which is not influence at the grain of the painting: when each painting of a lot of 12 is removed in turn,
+none stands out more on its painter's images than on another painter's images, which it cannot have influenced. A good score on this benchmark
+therefore cannot come from measuring influence. And if presence were influence, attribution would reduce to
+membership inference, which a standard test solves with access to the model (8\% error).
+
+Each question thus needs its own tool and its own ground truth. Whether a work was used, the question of copyright,
+is answered from the model, by a membership test. Which works influenced an image, the question of attribution, can
+be evaluated only by retraining without them, not by their presence in the training set; at the lot size of the
+style setting, such retraining finds no single painting whose influence stands out. When one painting is made influential by repeating it, the same retraining sees it, similarity ranks it first among
+the painter's paintings, and presence helps find it among the paintings of the same style (Section~\ref{sec:construct}).
+
+\emph{Limits.} Our setting favours memorisation: 12 paintings per model, 250 training steps; with larger training
+sets, each painting weighs less. We use a single base model, Stable Diffusion~1.4; the ground truth for influence
+covers 2 painters, D-TRAK 5 painters against presence. The painting made influential covers 2 painters and a single way of making it influential,
+repetition in the lot. Next steps: more painters, more
+paintings per model, and the unlearning-based attribution of the same authors~\cite{wang2024unlearning}.

@@ -1,0 +1,17 @@
+% Previous draft of section 2.1 (On the paper's data), removed from the report on 27 December 2026:
+% section 2.1 is Téodora's to write. Not \input anywhere.
+
+\src{notebooks/\allowbreak 0\_\allowbreak reimplementation (0c: authors' code; 0d, 0e: ours), \allowbreak results/\allowbreak tables/\allowbreak 0\_\allowbreak reimplementation/\allowbreak table\_\allowbreak artchive.csv, \allowbreak our\_\allowbreak features\_\allowbreak vs\_\allowbreak theirs.csv, \allowbreak regenerated\_\allowbreak vs\_\allowbreak theirs.csv}
+\emph{Reproduction.} With the authors' code and data (their 3{,}081 Artchive paintings, their 20{,}400 generated
+images, their trained mapper and their features of the one million LAION images, the only part we download rather
+than recompute), we find the values of their Table~4 to $\pm$0.005 (Table~\ref{tab:repro}).
+
+\emph{Reimplementation.} We then rewrite the evaluation (feature extraction, mapper, ranking, Recall@10 and mAP) and
+remake the test set for 10 Artchive artists drawn at random: one Custom Diffusion model per artist with the paper's
+settings (125 steps, no regularization), then 80 images with the authors' 20 test prompts. Our features equal theirs
+(cosine 1.000) and, on their images, our code gives their numbers (CLIP Recall@10 0.102 against 0.101 on these 10
+artists). Our regenerated images, however, score lower than theirs with every feature (CLIP 0.065 against 0.102,
+difference $-0.037$ [$-0.079$, $-0.006$]; ViT 0.068 against 0.126; DINO 0.070 against 0.076, not significant). The
+paper does not state its base model or its sampler; we use Stable Diffusion~1.4 with 50 steps, our first suspects.
+We do not retrain the mapper (its training data is 2.76~TB) nor the other 245 test models (about 60 GPU hours).
+

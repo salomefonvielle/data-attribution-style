@@ -1,2 +1,88 @@
-\section{Per-painter results}
-\note{Tables per painter (membership, no-subject prompt), details of the descriptors, more generated images.}
+\section{Our data and models}\label{sec:app-training}
+Referred to in Section~\ref{sec:ourdata}.
+
+\medskip
+\noindent\begin{minipage}{\linewidth}
+  \captionof{table}{The paper's Artchive test and ours. Bold: what changes.}
+  \label{tab:settings}
+  \small\setlength{\tabcolsep}{3pt}
+  \begin{tabular}{@{}p{0.27\linewidth}p{0.33\linewidth}p{0.36\linewidth}@{}}
+    \toprule
+     & Paper (Artchive) & Ours \\
+    \midrule
+    Works & \textbf{255 artists, 3{,}081 paintings} & \textbf{20 WikiArt painters, 480 paintings} \\
+    Paintings per model & \textbf{1 to 67 (12 on average)} & \textbf{12} \\
+    Models per artist & \textbf{1} & \textbf{2 (lots A and B)} \\
+    Customisation & Custom Diffusion, new token, no regularisation & same \\
+    Base model & \textbf{not stated} & \textbf{Stable Diffusion 1.4} \\
+    Training steps & \textbf{125} & \textbf{250} \\
+    Sampler & \textbf{not stated} & \textbf{PNDM, 50 steps} \\
+    Test prompts & 20 (10 ChatGPT, 10 objects), 4 images each & same \\
+    Candidates & \textbf{the model's paintings and 1M LAION images} & \textbf{our 480 paintings, or subsets (three levels)} \\
+    Features & CLIP, DINO, ViT, SSCD; authors' mapper & same, \textbf{plus CSD}; mapper not retrained \\
+    \bottomrule
+  \end{tabular}
+\end{minipage}
+\medskip
+
+\src{notebooks/1\_\allowbreak evaluation\_\allowbreak on\_\allowbreak our\_\allowbreak data/data\_\allowbreak prep/1e\_\allowbreak train\_\allowbreak models.ipynb; notebooks/1\_\allowbreak evaluation\_\allowbreak on\_\allowbreak our\_\allowbreak data/data\_\allowbreak prep/1f\_\allowbreak paper\_\allowbreak prompts.ipynb}
+
+\emph{Training.} The Custom Diffusion script of the \texttt{diffusers} library, on Stable Diffusion~1.4: only the
+key and value projections of cross-attention are trained, with a new token $\langle$new1$\rangle$ initialised from
+``art''. Prompt ``a picture in the style of $\langle$new1$\rangle$ art'', 512~px, batch of 1 with 8 accumulation steps,
+learning rate $10^{-5}$ scaled by the batch, 250 steps, half precision, random horizontal flips, seed 0, no
+regularisation images. The new token and the absence of regularisation are the paper's choices, which justifies the
+second by speed. We keep it for another reason: regularisation images keep the model close to Stable Diffusion, while
+we want images directly influenced by the lot.
+
+\emph{Generation.} 50 denoising steps with the default sampler of Stable Diffusion~1.4 in \texttt{diffusers} (PNDM), guidance scale 6.0, 4 images per prompt and model. Each prompt is followed
+by ``in the style of $\langle$new1$\rangle$ art''.
+
+\section{Our six subject prompts}\label{sec:app-prompts}
+Referred to in Section~\ref{sec:ourprompts}. One per WikiArt genre: ``a landscape painting'',
+``a portrait painting of a person'', ``a painting of a city street'', ``a still life painting of fruit and flowers'',
+``a painting of several people in an everyday scene'', ``a religious painting with saints''.
+\src{notebooks/2\_\allowbreak understanding/a\_\allowbreak data\_\allowbreak prep/2a\_\allowbreak generate\_\allowbreak our\_\allowbreak prompts.ipynb}
+
+\section{Prompt without a subject, per painter}\label{sec:app-painters}
+Referred to in Section~\ref{sec:prompt}. With the prompt without a subject, only Pissarro goes above 8 (with DINO, ViT and SSCD), and no
+feature does on average (Table~\ref{tab:nosubject-painters}).
+\src{results/tables/3\_\allowbreak beyond\_\allowbreak similarity/no\_\allowbreak subject\_\allowbreak per\_\allowbreak painter.csv}
+
+\medskip
+\noindent\begin{minipage}{\linewidth}
+  \captionof{table}{Prompt without a subject (Section~\ref{sec:prompt}): used paintings among the 12 most similar of the
+  painter's 24, per painter, mean of models A and B (chance 6; the rule asked for more than 8 on average). Bold: above
+  8.}
+  \label{tab:nosubject-painters}
+  \small\setlength{\tabcolsep}{4pt}
+  \begin{tabular}{lllrrrrr}
+    \toprule
+    Painter & Group & Fame & CLIP & DINO & ViT & SSCD & CSD \\
+    \midrule
+Degas & imp. & famous & 6.3 & 6.5 & 6.0 & 6.8 & 7.1 \\
+Monet & imp. & famous & 6.9 & 7.3 & 7.4 & 6.7 & 6.8 \\
+Pissarro & imp. & famous & 7.2 & \textbf{8.1} & \textbf{8.2} & \textbf{8.1} & 7.8 \\
+Renoir & imp. & famous & 5.5 & 5.1 & 6.0 & 5.9 & 5.8 \\
+Sisley & imp. & famous & 6.6 & 7.2 & 6.6 & 7.3 & 6.6 \\
+Caillebotte & imp. & lesser & 6.3 & 7.3 & 6.4 & 6.9 & 6.3 \\
+Cassatt & imp. & lesser & 6.6 & 6.4 & 6.4 & 6.8 & 6.5 \\
+Loiseau & imp. & lesser & 6.5 & 7.5 & 7.3 & 8.0 & 7.3 \\
+Maufra & imp. & lesser & 6.0 & 6.3 & 6.6 & 7.1 & 6.3 \\
+Morisot & imp. & lesser & 6.9 & 7.0 & 7.3 & 6.8 & 7.2 \\
+\midrule
+El Greco & other & famous & 6.8 & 7.1 & 7.2 & 6.7 & 6.8 \\
+Hokusai & other & famous & 6.5 & 6.2 & 6.4 & 6.7 & 6.3 \\
+Munch & other & famous & 7.1 & 7.4 & 7.1 & 8.0 & 7.3 \\
+Rembrandt & other & famous & 6.2 & 6.8 & 6.2 & 6.7 & 6.9 \\
+Van Gogh & other & famous & 5.8 & 6.8 & 6.6 & 7.2 & 6.5 \\
+Hodler & other & lesser & 6.8 & 6.8 & 6.7 & 6.5 & 7.5 \\
+Konchalovsky & other & lesser & 6.3 & 6.2 & 6.4 & 6.5 & 6.8 \\
+Pirosmani & other & lesser & 7.0 & 7.6 & 6.8 & 7.5 & 6.8 \\
+Roerich & other & lesser & 7.1 & 6.2 & 6.8 & 6.6 & 6.3 \\
+Saryan & other & lesser & 6.8 & 6.9 & 7.0 & 7.1 & 7.4 \\
+    \midrule
+    Mean & & & 6.6 & 6.8 & 6.8 & 7.0 & 6.8 \\
+    \bottomrule
+  \end{tabular}
+\end{minipage}

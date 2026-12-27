@@ -31,11 +31,10 @@ def interval(cell):
 
 # ---- Figure 1: what the metrics react to (crossed experiment, notebook 2d)
 crossed = pd.read_csv(os.path.join(TABLES, 'crossed_use_style_subject.csv'))
-GROUPS = [('use, same subject (U+ vs N+)', 'Use\nused vs unused, same painter and subject'),
-          ('style, same subject (N+ vs O+)', 'Style\nsame painter vs other painters, same subject'),
-          ('subject, other painters (O+ vs O-)', 'Subject\nprompt subject vs other subject, other painters'),
+GROUPS = [('style, same subject (N+ vs O+)', 'Style (both unused)\nlot B vs other painters, same subject'),
+          ('subject, same painter (N+ vs N-)', 'Subject (both unused)\nlot B: subject vs other subjects'),
           ('subject trap (N+ vs U-)', 'Subject trap\nunused with the subject vs used without it')]
-fig, ax = plt.subplots(figsize=(3.33, 4.0))
+fig, ax = plt.subplots(figsize=(3.33, 3.1))
 y, ticks, labels = 0, [], []
 for g, (key, title) in enumerate(GROUPS):
     ax.text(0.385, y - 0.1, title.split('\n')[0], fontsize=7, fontweight='bold', color=TEXT, ha='left', va='top',
@@ -60,7 +59,6 @@ fig.savefig(os.path.join(HERE, 'fig_crossed.pdf'))
 plt.close(fig)
 
 # ---- Figure 2: error rate of every method among the painter's 24 paintings (chance 50 %)
-top12 = pd.read_csv(os.path.join(TABLES, 'top12_used_lot.csv')).set_index('descriptor')
 nosub = pd.read_csv(os.path.join(TABLES3, 'no_subject_summary.csv')).set_index('descriptor')
 def first_interval(name):
     # these two tables were copied from printed logs, without quotes: '<label>,<painters>,6.34 [6.20, 6.47],...'
@@ -71,9 +69,7 @@ def first_interval(name):
     return rows
 dtrak, member = first_interval('dtrak_pilot_summary.csv'), first_interval('membership_summary.csv')
 err = lambda v, lo, hi: (100 * (1 - v / 12), 100 * (1 - hi / 12), 100 * (1 - lo / 12))   # used among 12 -> error rate
-share = lambda v, lo, hi: err(12 * v, 12 * lo, 12 * hi)                                    # share of the used lot -> error rate
-ROWS = [('Features, our prompts (CSD)', share(*interval(top12.loc['csd', 'used_lot_in_top12'])), BLUE),
-        ('Features, no subject (SSCD)', err(*interval(nosub.loc['sscd', 'main_used_among_12_per_image'])), BLUE),
+ROWS = [('Features, no subject (SSCD)', err(*interval(nosub.loc['sscd', 'main_used_among_12_per_image'])), BLUE),
         ('D-TRAK, 5 painters', err(*interval(dtrak['D-TRAK (lambda 0.1)'])), BLUE),
         ("Model's loss alone", err(*interval(member["main: this model's loss"])), ORANGE),
         ('Base model minus model', err(*interval(member['third: base model minus this model'])), ORANGE),

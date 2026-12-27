@@ -26,9 +26,10 @@ We separate them with two models per painter, each trained on a different half o
 
 | Step | Content |
 | --- | --- |
-| 1. What the paper sees | Reproduction on the authors' data; on ours, how many of the most similar paintings were actually used |
-| 2. Understanding | What the metrics react to (use, style, subject); why better resemblance moves the errors without removing them |
-| 3. Opening | Methods that look inside the model (D-TRAK, attribution by unlearning, 2024) |
+| 0. Reproduction and reimplementation | The paper on its data, with the authors' code, then with ours |
+| 1. The paper's method on our data | Applied as is, then at three levels of difficulty: among the painter's own paintings, it is almost at chance |
+| 2. Understanding | What the metrics react to: style and subject, barely use |
+| 3. Beyond similarity | Choosing the prompt, access to the weights (D-TRAK), asking the model (membership test): only the last one works |
 
 The experiments, with their notebooks and results: [docs/experiments.md](docs/experiments.md).
 
@@ -44,15 +45,14 @@ notebooks/                  run on Kaggle, grouped by step (list: notebooks/READ
   1_evaluation_on_our_data/ the paper's method evaluated on our data
     data_prep/              paintings, the 40 models, their images with the paper's test prompts, check against Artchive
     1g_...                  the paper's method applied as is to our data, then at three levels of difficulty
-    1h_...                  what Stable Diffusion already knew of famous painters, with the paper's prompts
   2_understanding/          what the metrics react to
     a_data_prep/            images of our own 14 prompts and their features
-    b_similarity/           four-case table, crossed experiment, the floor
-  3_beyond_similarity/      trying to do better: prompt without a subject, D-TRAK, membership test
+    b_similarity/           four-case table, crossed experiment
+  3_beyond_similarity/      trying to do better: prompt without a subject, D-TRAK, membership test, leave one out (influence by the loss)
   public_dataset/           not an experiment: packages the data we can share (Kaggle dataset)
 results/
   tables/                   same folders as the notebooks, plus limits/
-  figures/                  figures of the poster (to come)
+  figures/                  figures of the report (make_figures.py)
 deliverables/               report and poster
 ```
 

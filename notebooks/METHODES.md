@@ -1,6 +1,6 @@
 # Les outils communs des notebooks d'analyse
 
-Les notebooks d'analyse (1g, 2c à 2e et 3a à 3c) utilisent les mêmes mots, les mêmes mesures et le même calcul d'intervalles.
+Les notebooks d'analyse (1g, 2c, 2d et 3a à 3c) utilisent les mêmes mots, les mêmes mesures et le même calcul d'intervalles.
 Ce fichier les explique une fois pour toutes. Chaque notebook garde seulement ce qui lui est propre et renvoie ici,
 par exemple « voir METHODES.md, section 5 ».
 
@@ -95,6 +95,9 @@ descripteurs avec le code de 2b.
 | `texture_gram` | matrices de Gram de VGG19 | idem, plus détaillé |
 
 Le détail (réseaux, préparation des images, pourquoi ces huit) est dans le notebook 2b.
+
+Depuis le 26 décembre, les analyses (2c, 2d, 2e, comme 1g et 3a) ne gardent que les cinq du rapport : `clip_b32`,
+`dino`, `vit`, `sscd` (les quatre du papier) et `csd`. `clip_b16` et les deux textures étaient des essais.
 
 ## 3. Classer les tableaux et mesurer
 

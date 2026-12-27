@@ -1,0 +1,11 @@
+question,painter,subset,D,lo,hi,n_own,n_other,influential
+4b.1,sisley,all,0.0007774534,0.00067607616,0.0008827738,64,64,True
+descriptive,sisley,prompt=nosubject,0.0011693859,0.0010260893,0.00129295,32,32,
+descriptive,sisley,prompt=genre,0.00038552098,0.00032877683,0.00044170953,32,32,
+descriptive,sisley,generator=s1,0.0007880586,0.0006535587,0.0009375271,32,32,
+descriptive,sisley,generator=s2,0.0007668482,0.0006097284,0.0009162973,32,32,
+4b.1,rembrandt,all,0.00092558435,0.00077720336,0.0010832141,64,64,True
+descriptive,rembrandt,prompt=nosubject,0.0013565856,0.0011283614,0.0015949521,32,32,
+descriptive,rembrandt,prompt=genre,0.00049458304,0.00039312436,0.00059547066,32,32,
+descriptive,rembrandt,generator=s1,0.00089385035,0.0006961306,0.0010896795,32,32,
+descriptive,rembrandt,generator=s2,0.00095731835,0.0007352033,0.0011886136,32,32,

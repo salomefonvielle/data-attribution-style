@@ -12,6 +12,10 @@
 \newif\ifdraft
 \drafttrue
 \newcommand{\note}[1]{\ifdraft{\color{orange}\sffamily\small[#1]}\fi}
+% subsubsection headings on their own line, bold, normal size (acmart runs them in, small and italic)
+\makeatletter
+\renewcommand\subsubsection{\@startsection{subsubsection}{3}{\z@}{-.6\baselineskip \@plus -2\p@ \@minus -.2\p@}{.2\baselineskip}{\normalfont\normalsize\bfseries}}
+\makeatother
 \newcommand{\src}[1]{\ifdraft{\raggedright\color{teal}\sffamily\scriptsize[source: #1]\par}\fi}
 % figure from results/figures/, or a grey box while it does not exist yet
 \newcommand{\fig}[2]{\IfFileExists{../../results/figures/#1}{\includegraphics[width=\linewidth]{../../results/figures/#1}}{\fbox{\parbox[c][3cm][c]{0.9\linewidth}{\centering\sffamily\small to come: \texttt{\detokenize{#1}}\par #2}}}}
@@ -34,18 +38,20 @@ the conclusion.}
 
 \input{sections/1_context}
 \input{sections/2_reimplementation}
-\input{sections/3_critique}
+\input{sections/3_critique_new}
 \input{sections/4_leads}
 \input{sections/5_conclusion}
 
 \begin{acks}
-\note{Teaching team, compute (Kaggle). Code: \url{https://github.com/salomefonvielle/data-attribution-style}. Data:
-Kaggle dataset data-attribution-customized-text-to-image.}
+We thank the teaching team of the Deep Learning course. All computations ran on Kaggle's free GPUs. Code:
+\url{https://github.com/salomefonvielle/data-attribution-style}. Data: the Kaggle dataset
+data-attribution-customized-text-to-image.
 \end{acks}
 
 \bibliographystyle{ACM-Reference-Format}
 \bibliography{refs}
 
+\clearpage
 \appendix
 \input{sections/appendix}
 

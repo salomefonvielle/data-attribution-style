@@ -1,0 +1,13 @@
+prompt,descriptor,median_rank_240,median_rank_kept,improves_by_1
+nosubject,clip_b32,9.0,2.0,True
+nosubject,dino,3.0,2.0,True
+nosubject,vit,1.0,1.0,False
+nosubject,sscd,2.5,1.0,True
+nosubject,csd,4.0,1.0,True
+nosubject,RULE,,,4 of 5: presence helps
+genre,clip_b32,28.5,5.0,True
+genre,dino,15.5,2.5,True
+genre,vit,1.5,1.0,False
+genre,sscd,1.0,1.0,False
+genre,csd,6.5,1.0,True
+genre,RULE,,,3 of 5: presence helps

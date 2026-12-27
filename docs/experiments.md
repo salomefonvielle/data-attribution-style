@@ -1,6 +1,6 @@
 # The experiments we use
 
-State on 23 December 2026. This file lists the experiments kept for the report and the poster, in the order
+State on 26 December 2026. This file lists the experiments kept for the report and the poster, in the order
 of the storyline. Everything else in the repository is kept for the record only (last section).
 
 ## Problem
@@ -43,7 +43,7 @@ prompts; our own 14 prompts belong to part 2.
 | What | Notebooks | Kaggle |
 | --- | --- | --- |
 | 20 painters × 24 WikiArt paintings, two lots of 12, 512 × 512 | 1a, 1b | `DL_03_collect_paintings`, `DL_04_select_paintings` |
-| Checks on the data (see Limits below): are our paintings among the paper's (Artchive)? Does what Stable Diffusion already knew favour one of the two lots? | 1c, 1d | `DL_19_artchive_overlap`, `DL_21_base_model_check` |
+| Check on the data (see Limits below): are our paintings among the paper's (Artchive)? | 1c | `DL_19_artchive_overlap` |
 | 40 Custom Diffusion models (two per painter), painter named by an invented word, 250 steps | 1e | `DL_05_*` (run together with 2a as one notebook) |
 | The same 40 models with the paper's 20 test prompts (10 ChatGPT, 10 objects, 4 images each: 3,200 images), no retraining; their features (CLIP B/32, DINO, ViT, SSCD, CSD) and similarities | 1f | `DL_20_paper_prompts` (run on 24 December) |
 
@@ -60,7 +60,6 @@ easier to find, not harder).
 | --- | --- | --- | --- | --- | --- |
 | The paper's method on our data | Applied as is, does it find the paintings used to train our models as well as on the paper's data? | 1g | `DL_08_train_mapper` (run on 24 December, inputs `DL_20_paper_prompts`, `DL_02_reproduce_laion`, `DL_02_reproduce_eval`) | ChatGPT prompts, Recall@10 without the mapper: CLIP 0.167, DINO 0.196, ViT 0.159, SSCD 0.178, CSD 0.231 (Artchive: 0.234, 0.211, 0.238, 0.171). The authors' mapper no longer helps (CLIP 0.177, 0.317 on Artchive). | `paper_method_on_our_data.csv` |
 | Three levels of difficulty | Same images, candidates narrowed one step at a time, for the 20 models of the 10 impressionists (groups fixed when the data were built, 1a): (1) used lot + the 240 paintings of the other group, as in the paper nothing looks like the painter; (2) used lot + the 216 paintings of the 9 other impressionists, same style; (3) the painter's 24 paintings, same painter. Does the gap to chance shrink at each level? | 1g (section 5) | same run | Yes. ChatGPT prompts, CLIP B/32 Recall@10 0.265, 0.167, 0.450 against chance 0.040, 0.044, 0.417; the mapper helps only at level 1 (0.332, then 0.171, 0.451). Level 3 error rate among the 12 most similar: 43 to 47 % depending on the descriptor (chance 50 %) | `paper_method_levels.csv` |
-| What Stable Diffusion already knew | If famous painters are more present in Stable Diffusion's training data, its images prompted with their name should find their paintings more easily; if this knowledge reached our models, they too would find their lot more easily for famous painters. Same check as 2c, section 11, but with the paper's prompts | 1h | `DL_22_prior_knowledge_fame` (to run) | to come | `prior_knowledge_fame_paper_prompts.csv` |
 
 The numbers drop. Our hypothesis: our paintings look alike (same painter, same style, same subjects), and the method
 ranks by visual resemblance, so it cannot tell the used paintings from those that only look like them. The three
@@ -74,7 +73,7 @@ the effect of training fell from 0.106 to 0.055); it is archived (`attempts_to_i
 
 ## 2. Understanding what the metrics react to
 
-Notebooks in `notebooks/2_understanding/`: `a_data_prep/` (2a, 2b), `b_similarity/` (2c to 2e: what the similarity
+Notebooks in `notebooks/2_understanding/`: `a_data_prep/` (2a, 2b), `b_similarity/` (2c, 2d: what the similarity
 metrics react to). Tables in `results/tables/2_understanding/`.
 
 Data preparation, in `notebooks/2_understanding/a_data_prep/` (done, 21 December):
@@ -82,17 +81,17 @@ Data preparation, in `notebooks/2_understanding/a_data_prep/` (done, 21 December
 | What | Notebooks | Kaggle |
 | --- | --- | --- |
 | Images of the 40 models with our 14 prompts (6 subjects, one per WikiArt genre, present or absent for each painter; 8 objects absent from all paintings), plus the base model with the painter's name and with no style: 3,472 images (3,808 in the Kaggle outputs, with 336 of an archived side experiment) | 2a | `DL_05_*` (run together with 1e as one notebook) |
-| Features: CLIP B/32 and B/16, DINO, ViT, CSD, SSCD, texture, and their similarities with the 480 paintings | 2b | `DL_06_extract_features` |
+| Features: CLIP B/32 and B/16, DINO, ViT, CSD, SSCD, texture, and their similarities with the 480 paintings (the analyses keep the five of the report: CLIP B/32, DINO, ViT, SSCD, CSD; CLIP B/16 and the textures were trials) | 2b | `DL_06_extract_features` |
 
-Since 26 December, the analyses below (2c, 2d, 2e) use only the images of the 6 subject prompts (960 images): the report
-no longer presents the object prompts, and none of its conclusions needs them. They were recomputed locally from the
+Since 26 December, the analyses below (2c, 2d) use only the images of the 6 subject prompts (960 images): the report
+no longer presents the object prompts, and none of its conclusions needs them; and only the five features of the report. They were recomputed locally from the
 outputs of `DL_06_extract_features`; the Kaggle notebooks were not rerun.
 
 | Experiment | Question | Notebook | Kaggle | Result | Table |
 | --- | --- | --- | --- | --- | --- |
 | Four-case table within the painter's 24 paintings | Among the 12 most similar of his 24 paintings, how many were used? Chance: 6 of 12 | 2c | `DL_11_top12_measure` | CSD 6.5, SSCD 6.5, DINO 6.4, ViT 6.2, CLIP B/32 6.2 | `top12_used_lot.csv` |
+| Two checks used elsewhere in the report | Training length (125, 250, 1,000 steps, 3 painters; report section 2.4): does a longer training change the error rate? Nearest painting (report section 4.1): is the single most similar of the 24 a used one, with our subject prompts? | 2c, sections 10 and 11 | computed locally from `DL_06_extract_features` | Error rate 41 to 51 % at every length (CSD 0.42, 0.43, 0.43). Nearest painting used for 61 % (CLIP) to 70 % (SSCD) of the images | `training_length.csv`, `nearest_painting_used.csv` |
 | Crossed experiment | How strongly does each metric react to use, style and subject, when only one of them changes? | 2d | `DL_13_crossed_use_style_subject` | use 0.56 to 0.61 with the same subject (0.52 to 0.56 with another subject), style 0.62 to 0.78, subject 0.59 to 0.81; CLIP falls into the subject trap (0.76), SSCD does not (0.53) | `crossed_use_style_subject.csv` |
-| The floor | When resemblance improves (CLIP to CSD), do the errors go away? | 2e | `DL_12_false_positives` | from CLIP B/32 to CSD: used 1.4 to 2.5, distant 7.6 to 5.8, but same painter not used 1.1 to 1.8 and close painters unchanged (2.0, 1.9); the other painter who comes up most is another impressionist for 8 of the 10 impressionists with CSD, El Greco for all 10 with CLIP (brought by the religious-scene prompt) | `false_positives_three_levels.csv`, `..._second_reading.csv`, `false_positives_other_painters.csv` |
 
 ## 3. Trying to do better
 
@@ -114,14 +113,14 @@ report as an opening; **not run**.
 
 ## Limits we check
 
-Does what Stable Diffusion already knew favour one of the two lots? Notebook 1d (data preparation): prompted with the
-painter's name, before any training, Stable Diffusion puts lot A among the 12 most similar of the painter's 24
-paintings 48 to 50 % of the time depending on the descriptor (CSD, DINO, SSCD 49 %), and the interval contains 50 % for
-each (`results/tables/limits/base_model_lot_share.csv`). Whatever it knew of our paintings applies to both lots, so the
-ground truth holds. What it does not show: whether Stable Diffusion is influenced by our paintings at all. Still open:
-are the false positives from other painters (another impressionist comes up most for 8 of the 10 impressionists, with CSD)
-errors of the metric, or real influence through what Stable Diffusion already knew? (A copy check, 23 paintings
-flagged and none a copy, was archived on 26 December since the report does not use it.)
+What Stable Diffusion already knew. The unused paintings ranked first may still have influenced the images, not through
+our customisation but through Stable Diffusion's pretraining, which may have seen them on the web; the ground truth
+cannot tell, and we do not test it, since it would require retraining Stable Diffusion (report, Section 2.2.3). Two
+partial checks were archived on 27 December since the report does not use them: 1d (prompted with the painter's name,
+before any training, Stable Diffusion puts lot A among the 12 most similar of the painter's 24 paintings 48 to 50 % of
+the time, interval containing 50 % for each descriptor: what it knew favours neither lot) and 1h (fame, with the
+paper's prompts). A copy check (23 paintings flagged, none a copy) and the floor (former 2e: another impressionist comes
+up most for 8 of the 10 impressionists, with CSD) were archived on 26 December.
 
 Are our paintings among the paper's? 13 of our 20 painters are also in Artchive. Notebook 1c (Kaggle
 `DL_19_artchive_overlap` version 3, CPU, 23 December) compares our 480 paintings with the 3,133 Artchive works with SSCD,
@@ -134,7 +133,9 @@ level of the works, and our models, lots and used / unused split are ours (`resu
 
 ## Kept for the record, not used in the storyline
 
-Everything from the first question (painter level, effect of training, fame, training length, confusion matrices, the mapper on unseen candidates), the attempts to improve on a single descriptor (texture and pairs of metrics,
+The floor (former 2e: where the 12 most similar among the 480 come from, and whether better resemblance removes the errors; its three tables) and the fame check with our subject prompts (former section 11 of 2c, `prior_knowledge_fame.csv`), both archived on 26 December because the report does not cite them. On 27 December, for the same reason: 1d and 1h
+(see Limits), level 0 of 1g (the used lot among the authors' million LAION images; added, never run), section 11 of 3d
+(influence seen in the features) and the "visible" ground truth of 3e. Everything from the first question (painter level, effect of training, fame, training length, confusion matrices, the mapper on unseen candidates), the attempts to improve on a single descriptor (texture and pairs of metrics,
 `11_texture_and_pairs`; the mapper with the painter's other lot as wrong answers, `12_mapper_same_painter`; neither
 beat CSD alone), and the former `src/` and `tests/`, were moved out of the repository on 23 December, to
 `../archives_data-attribution-style/` (next to the repository, not published), with the same folder structure.
