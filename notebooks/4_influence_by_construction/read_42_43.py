@@ -1,6 +1,8 @@
 # Rules 4.2 (similarity finds the painting made influential) and 4.3 (presence helps), thresholds in the header of
 # notebook 4a. Read on the per-image file of 4a, for all 32 images of the duplicated model seed 0 of each painter
 # (16 per prompt), rule 4b.1 being met for both painters (notebook 4b). Run from the repository root.
+# Trimmed on 28 December: the D-TRAK rows, which the report no longer uses, are removed (full version in
+# archives_data-attribution-style/full_versions_2026-12-28/).
 import numpy as np, pandas as pd
 df = pd.read_csv('data/from_kaggle/influence_by_construction/influence_by_construction_per_image.csv')
 DESCRIPTORS = ['clip_b32', 'dino', 'vit', 'sscd', 'csd']
@@ -15,6 +17,10 @@ def boot(values_by_group, stat=np.nanmean):
                   np.array([stat(v[ix]) for ix in RNG.integers(len(v), size=(NB, len(v)))]) for v in vals], axis=0)
     lo, hi = np.nanpercentile(bs, [2.5, 97.5])
     return est, lo, hi
+def burn(groups, n):
+    # D-TRAK (archived on 28 December) had rows here; their draws are kept so that every interval stays the one published
+    for _ in range(n):
+        for g in groups: RNG.integers(len(g), size=(NB, len(g)))
 READ = ['sisley', 'rembrandt']
 out, sup = [], {}
 for prompt in ['nosubject', 'genre']:
@@ -32,9 +38,7 @@ for prompt in ['nosubject', 'genre']:
                 dict(question='4.2', painter='read', prompt=prompt, measure=f'(a) median rank among 480 ({d})', value=fmt(med480)),
                 dict(question='4.2', painter='read', prompt=prompt, measure=f'(b) preference over present paintings of the same genre ({d})', value=fmt(pa)),
                 dict(question='4.2', painter='read', prompt=prompt, measure=f'(c) preference over absent paintings of the same genre ({d})', value=fmt(pb))]
-    out += [dict(question='4.2', painter='read', prompt=prompt, measure='D-TRAK: (a) median rank among 24', value=fmt(boot([g.dtrak_rank24.to_numpy() for g in groups], stat=np.nanmedian))),
-            dict(question='4.2', painter='read', prompt=prompt, measure='D-TRAK: (b) preference over present, same genre', value=fmt(boot([g.dtrak_pref_a.to_numpy() for g in groups]))),
-            dict(question='4.2', painter='read', prompt=prompt, measure='D-TRAK: (c) preference over absent, same genre', value=fmt(boot([g.dtrak_pref_b.to_numpy() for g in groups])))]
+    burn(groups, 3)     # the draws of the three D-TRAK rows, removed on 28 December
     sup[prompt] = 'supported' if n_ok >= 3 else ('partly supported (sees the painting, confuses it with look-alikes)' if part >= 3 else 'not supported')
     out.append(dict(question='4.2', painter='read', prompt=prompt, measure='rule: (a), (b), (c) for at least 3 of 5 descriptors', value=f'{n_ok} of 5 ({sup[prompt]})'))
     n_help = 0
@@ -43,7 +47,7 @@ for prompt in ['nosubject', 'genre']:
         mk = boot([g[f'rank_kept_{d}'].to_numpy() for g in groups], stat=np.nanmedian)
         n_help += (m24[0] - mk[0]) >= 1
         out.append(dict(question='4.3', painter='read', prompt=prompt, measure=f'median rank among the 12 kept by the membership test ({d}); among 24 for comparison', value=f'{fmt(mk)}; {fmt(m24)}'))
-    out.append(dict(question='4.3', painter='read', prompt=prompt, measure='D-TRAK: median rank among the 12 kept', value=fmt(boot([g.dtrak_rank_kept.to_numpy() for g in groups], stat=np.nanmedian))))
+    burn(groups, 1)     # the draws of the D-TRAK row, removed on 28 December
     out.append(dict(question='4.3', painter='read', prompt=prompt, measure='rule: median rank improves by at least 1 for at least 3 of 5 descriptors', value=f'{n_help} of 5 ({"presence helps" if n_help >= 3 else "presence does not help"})'))
 for p in READ:
     out.append(dict(question='4.3', painter=p, prompt='all', measure='membership: share of lot B among the 12 kept; chosen painting kept', value=f"{mem[p]['share_lot_b_kept']:.3f}; {mem[p]['chosen_kept']}"))
