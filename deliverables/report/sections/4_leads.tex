@@ -19,7 +19,7 @@ find it?
 \end{figure}
 
 \subsection{A painting influential by construction}\label{sec:construct}
-\src{notebooks/\allowbreak 4\_\allowbreak influence\_\allowbreak by\_\allowbreak construction/\allowbreak 4a, 4b; results/\allowbreak tables/\allowbreak 4\_\allowbreak influence\_\allowbreak by\_\allowbreak construction/\allowbreak control\_\allowbreak summary.csv}
+\src{notebooks/\allowbreak 4\_\allowbreak influence\_\allowbreak by\_\allowbreak construction/\allowbreak 4a, 4b; results/\allowbreak tables/\allowbreak 4\_\allowbreak influence\_\allowbreak by\_\allowbreak construction/\allowbreak control\_\allowbreak summary.csv; results/\allowbreak figures/\allowbreak make\_twins.py, read\_twins.py; twins\_\allowbreak with\_\allowbreak without.csv}
 \emph{Protocol.} Since no painting is influential on its own in a lot of 12, we make one influential: for Sisley
 and Rembrandt, one painting of lot~A is copied 4 more times into the lot (16 files), and the model is trained as
 before (same script, 250 steps). The model of Section~\ref{sec:presence} trained without this painting serves as the
@@ -35,6 +35,21 @@ painter, and the rule is met for both (figures in Appendix~\ref{sec:app-loo}). A
 most about 2\% of this influence. The measure thus detects an influential painting when there is one. That it
 found nothing in Section~\ref{sec:presence} is therefore not a failure of the measure: in a lot of 12, no painting
 is influential on its own.
+
+For illustration only, Figure~\ref{fig:twins} shows one image, chosen after the run: with the painting copied 5
+times, the Rembrandt model draws a young woman, as in the painting; without it, with the same prompt and the same
+seed, it draws a bearded man. The models trained on the copies with two other seeds also draw the young woman. The
+pair is not an exception: over the 32 pairs of twin images of this model (same prompt, same seed), the image with the
+painting is the closer to it in 91 to 100\% of pairs, depending on the feature (Sisley: 53 to 94\%; check added after
+the run).
+
+\begin{figure}[t]
+  \fig{fig_twins.pdf}{a Rembrandt painting, the image generated with it copied 5 times in training, and the image generated without it}
+  \caption{Illustration (image chosen after the run). Left: Rembrandt's painting copied 5 times. Middle and right:
+  the same prompt (``a portrait painting of a person in the style of $\langle$new1$\rangle$ art'') and the same seed, with the
+  painting in training and without it.}
+  \label{fig:twins}
+\end{figure}
 
 \subsection{What similarity recovers}\label{sec:prompt}
 \src{notebooks/\allowbreak 4\_\allowbreak influence\_\allowbreak by\_\allowbreak construction/\allowbreak 4a, read\_42\_43.py, 4c, read\_4c.py; results/\allowbreak tables/\allowbreak 4\_\allowbreak influence\_\allowbreak by\_\allowbreak construction/\allowbreak influence\_\allowbreak by\_\allowbreak construction\_\allowbreak 42\_\allowbreak 43.csv, \allowbreak presence\_\allowbreak among\_\allowbreak impressionists.csv}

@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><title>Similarity, Influence and Presence</title>
-<style>@page{size:2245px 3179px;margin:0} html,body{margin:0} 
+<style>@page{size:2245px 3179px;margin:0} html,body{margin:0}
 body{margin:0}
 .rule{border-top:3px solid #111}
 .thin{border-top:1px solid #111}
@@ -7,143 +7,172 @@ body{margin:0}
 .h3{font-size:32px;font-weight:700;margin:0}
 .p{font-size:27px;line-height:1.33;margin:0}
 .sm{font-size:21px;line-height:1.33;color:#555;margin:0}
+.lab{font-weight:700;color:#111;margin-right:4px}
+.take{margin:14px 0 0 0;font-size:34px;line-height:1.2;font-weight:700;background:#fff;color:#111;border:3px solid #111;border-bottom-width:10px;padding:2px 20px}
+.step{font-size:24px;line-height:1.25;margin:2px 0 0 0;color:#333}
+.stept{font-size:28px;font-weight:700;margin:0}
+.arrow{font-size:40px;color:#999;line-height:1;padding-top:14px;text-align:center}
 img{display:block}
-</style></head><body><div style="width: 2245px; height: 3179px; box-sizing: border-box; background: #fff; color: #111; font-family: Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif; padding: 50px 100px 50px 100px; display: flex; flex-direction: column; gap: 12px; overflow: hidden">
+</style></head><body>
+<div style="width: 2245px; height: 3179px; box-sizing: border-box; background: #fff; color: #111; font-family: Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif; padding: 50px 100px 50px 100px; display: flex; flex-direction: column; gap: 10px; overflow: hidden">
 
   <!-- header -->
-  <div style="flex-shrink: 0; margin: -50px -100px 0 -100px; background: #111; padding: 48px 16px 44px 100px; display: flex; align-items: center; gap: 48px; position: relative">
+  <div style="flex-shrink: 0; margin: -50px -100px 0 -100px; background: #111; padding: 40px 16px 36px 100px; display: flex; align-items: center; gap: 48px; position: relative">
     <h1 style="flex: 1; min-width: 0; margin: 0; font-weight: 700; font-size: 104px; line-height: 1; letter-spacing: -4px; color: #fff">Similarity, Influence and Presence</h1>
     <img src="assets/80a8ad1559f3c8c49a91ef59f5f81c2a.svg" alt="QR code to the repository github.com/salomefonvielle/data-attribution-style" style="flex-shrink: 0; width: 164px; height: 164px; margin: -32px 0 -28px 0">
   </div>
-  
 
-  <!-- the four notions -->
-  <div style="flex-shrink: 0; display: flex; align-items: center; justify-content: space-between; gap: 48px; padding-bottom: 20px; border-bottom: 1px solid #111">
-    <div style="font-size: 30px; line-height: 1.35"><b>Salomé Fonvielle, Téodora Gospodaru</b><br><span style="color: #666">MVA, ENS Paris-Saclay · Deep Learning, on Wang et al., ICCV 2023</span></div>
-    <div style="display: flex; align-items: center; gap: 56px; flex-shrink: 0">
-      <img src="assets/e9ade26f6bf98b1698e21b67bb2c7909.png" alt="ENS Paris-Saclay logo" style="height: 130px; width: auto">
-      <img src="assets/cdab1f5bac1981b1b975cb1fec4e22f0.png" alt="MVA logo" style="height: 138px; width: auto">
+  <!-- context and authors -->
+  <div style="flex-shrink: 0; display: grid; grid-template-columns: 1fr auto; gap: 60px; align-items: start; padding-bottom: 14px; border-bottom: 1px solid #111">
+    <div>
+      <p style="margin: 0; font-size: 43px; line-height: 1.12; font-weight: 600; letter-spacing: -1px">Data attribution: which training images made this output?</p>
+      <p style="margin: 10px 0 0 0; font-size: 30px; line-height: 1.25; color: #333">Image models learn from millions of artworks: which ones shaped a given image? It matters for copyright and for paying artists. Wang et al. (ICCV 2023) test the methods by teaching a model 12 paintings, which a good method should recover.</p>
+    </div>
+    <div>
+      <div style="font-size: 28px; line-height: 1.35"><b>Téodora Gospodaru, Salomé Fonvielle</b><br><span style="color: #666">CentraleSupélec · MVA · Deep Learning</span></div>
+      <div style="display: flex; align-items: center; gap: 44px; margin-top: 2px">
+        <img src="assets/56bbcfd9016446af7da29a2fad607a68.svg" alt="CentraleSupélec logo" style="height: 92px; width: auto">
+        <img src="assets/8e22965372ad06bd407741350fdfb56b.png" alt="MVA logo" style="height: 76px; width: auto">
+      </div>
     </div>
   </div>
-  <div style="flex-shrink: 0">
-    <div>
-      <p style="margin: 0; font-size: 43px; line-height: 1.12; font-weight: 600; letter-spacing: -1px">An image model is trained on millions of artworks. Which of them are responsible for a given output?</p>
-      <p style="margin: 10px 0 0 0; font-size: 30px; line-height: 1.25; color: #333">Wang et al. (ICCV 2023) test the methods that answer this by teaching a model 12 paintings of one painter: these 12 count as influential by construction, and a good method should find them back.</p>
+
+  <!-- the paper's method -->
+  <div style="flex-shrink: 0; background: #F3F3F1; margin: 4px -100px 0 -100px; padding: 12px 100px 14px 100px">
+    <div style="display: grid; grid-template-columns: 230px 1fr 50px 1fr 50px 1fr 50px 1fr 50px 1fr; align-items: start">
+      <p style="margin: 0; font-size: 28px; line-height: 1.2; font-weight: 700">The paper's<br>method</p>
+      <div><p class="stept">1. Fine-tune</p><p class="step">12 paintings, 255 painters</p></div>
+      <div class="arrow">→</div>
+      <div><p class="stept">2. Generate</p><p class="step">20 prompts × 4 images</p></div>
+      <div class="arrow">→</div>
+      <div><p class="stept">3. Encode</p><p class="step">CLIP, DINO, ViT (+ mapper)</p></div>
+      <div class="arrow">→</div>
+      <div><p class="stept">4. Rank</p><p class="step">by cosine similarity</p></div>
+      <div class="arrow">→</div>
+      <div><p class="stept">5. Score</p><p class="step">Recall@10 against the 12</p></div>
     </div>
-  </div><div style="flex-shrink: 0">
+  </div>
+
+  <!-- the three notions -->
+  <div style="flex-shrink: 0; margin-top: 2px">
     <p style="margin: 0; font-size: 39px; line-height: 1.2">The paper measures <b style="color: #7A5C2A">influence</b> with <b style="color: #6E7B9B">similarity</b>, scored against <b style="color: #3F4047">presence</b>: it collapses three notions into one.</p>
     <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-top: 18px">
       <div style="width: 440px">
         <p style="margin: 0; background: #fff; color: #111; border: 3px solid #111; font-size: 32px; font-weight: 700; padding: 5px 13px">Generated</p>
-        <img src="assets/a5ca22e5a00030be1a0e0a16f6efa21b.jpg" alt="Image generated by the Sisley model in which one painting appears five times" style="width: 440px; height: 250px; object-fit: cover">
+        <img src="assets/a5ca22e5a00030be1a0e0a16f6efa21b.jpg" alt="Image generated by the Sisley model in which one painting appears five times" style="width: 440px; height: 192px; object-fit: cover; object-position: 50% 72%">
         <p class="p" style="font-size: 24px; color: #333; margin-top: 8px">made by the model</p>
       </div>
-      <div style="width: 70px; text-align: center; font-size: 70px; color: #999; padding-top: 141px; line-height: 1">→</div>
+      <div style="width: 70px; text-align: center; font-size: 70px; color: #999; padding-top: 111px; line-height: 1">→</div>
       <div style="width: 440px">
         <p style="margin: 0; background: #6E7B9B; color: #fff; font-size: 32px; font-weight: 700; padding: 8px 16px">Similar</p>
-        <img src="assets/eb9b4b9e392fb586f6809aea633f8f3b.jpg" alt="The Sisley painting CLIP finds closest to the generated image, never used in training" style="width: 440px; height: 250px; object-fit: cover">
-        <p class="p" style="font-size: 24px; color: #333; margin-top: 8px">the painting that looks most alike</p>
+        <img src="assets/eb9b4b9e392fb586f6809aea633f8f3b.jpg" alt="The Sisley painting CLIP finds closest to the generated image, never used in training" style="width: 440px; height: 192px; object-fit: cover; object-position: 50% 80%">
+        <p class="p" style="font-size: 24px; color: #333; margin-top: 8px">the most alike, never used</p>
       </div>
-      <div style="width: 90px; text-align: center; font-size: 78px; font-weight: 300; padding-top: 137px; line-height: 1">≟</div>
+      <div style="width: 90px; text-align: center; font-size: 78px; font-weight: 300; padding-top: 107px; line-height: 1">≟</div>
       <div style="width: 440px">
         <p style="margin: 0; background: #7A5C2A; color: #fff; font-size: 32px; font-weight: 700; padding: 8px 16px">Influential</p>
-        <img src="assets/cc342f73bedda404ca8f3877e2d686fc.jpg" alt="The Sisley painting made influential, five times in the lot" style="width: 440px; height: 250px; object-fit: cover">
-        <p class="p" style="font-size: 24px; color: #333; margin-top: 8px">the painting without which the picture would change</p>
+        <img src="assets/cc342f73bedda404ca8f3877e2d686fc.jpg" alt="The Sisley painting made influential, five times in the lot" style="width: 440px; height: 192px; object-fit: cover; object-position: 50% 82%">
+        <p class="p" style="font-size: 24px; color: #333; margin-top: 8px">without it, the image would change</p>
       </div>
-      <div style="width: 90px; text-align: center; font-size: 78px; font-weight: 300; padding-top: 137px; line-height: 1">≟</div>
+      <div style="width: 90px; text-align: center; font-size: 78px; font-weight: 300; padding-top: 107px; line-height: 1">≟</div>
       <div style="width: 440px">
         <p style="margin: 0; background: #3F4047; color: #fff; font-size: 32px; font-weight: 700; padding: 8px 16px">Present</p>
-        <img src="assets/21884021247ec9357c74f10dea85da3e.jpg" alt="Another Sisley painting of the training lot" style="width: 440px; height: 250px; object-fit: cover">
+        <img src="assets/745bf0dba12b64584174297d46dd6ea4.jpg" alt="Another Sisley painting of the training lot, barges on a canal" style="width: 440px; height: 192px; object-fit: cover; object-position: 50% 62%">
         <p class="p" style="font-size: 24px; color: #333; margin-top: 8px">one of the 12 the model learned from</p>
       </div>
     </div>
-    <p style="margin: 18px 0 0 0; font-size: 36px; line-height: 1.2"><b>We show the benchmark cannot tell the three apart and rebuild it around influence.</b></p>
+    <p style="margin: 12px 0 0 0; font-size: 32px; line-height: 1.25"><b>Our path:</b> 1. the scores collapse on our data; 2. why; 3. one painting made surely influential, and which tool finds it.</p>
   </div>
 
   <!-- section 1 -->
-  
-
-  <!-- section 2 (to come) -->
-  <!-- section 3 (to come) -->
-  <!-- section 4 (to come) -->
-
-  <!-- references -->
   <div style="flex-shrink: 0; padding-top: 4px">
     <p class="h2">1. Change the dataset, and the scores collapse.</p>
     <div style="display: grid; grid-template-columns: 420px 1fr; margin-top: 18px">
       <div style="padding-right: 36px">
         <p class="h3">On the paper's data</p>
-        <p class="p" style="margin-top: 8px">We first reproduce its scores with the authors' code.</p>
-        <img src="assets/ddeeebcc312181ad61354b035a16df88.png" alt="Recall@10 of CLIP on Artchive: paper 0.234, ours with the authors' code 0.237" style="width: 230px; height: auto; margin-top: 12px">
+        <p class="p" style="margin-top: 8px"><span class="lab">Test.</span>The authors' code.<br><span class="lab">Result.</span>Same score.</p>
+        <img src="assets/ca48a49c781181741f70ea7cd662ed79.png" alt="Recall@10 of CLIP on Artchive: paper 0.234, ours with the authors' code 0.237" style="width: 100%; height: auto; margin-top: 12px">
         <p class="sm" style="margin-top: 6px">Recall@10 of CLIP on Artchive.</p>
       </div>
       <div style="padding-left: 36px; border-left: 1px solid #111">
-        <p class="h3">On our data</p>
-        <div style="display: grid; grid-template-columns: 1fr 780px; gap: 40px; margin-top: 8px">
+        <div style="display: grid; grid-template-columns: 1fr 700px; gap: 40px">
         <div>
-        <p class="p">20 painters from WikiArt, 10 of them impressionists. Each painter's 24 paintings form two lots of 12: one trains the model, the other is a control (same painter, never used). 40 models, 3,200 images with the paper's prompts.</p>
-        <img src="assets/5dc293e9565a369d4f015acd2c1ec04a.jpg" alt="Monet's 24 paintings: top row, the 12 used to train the model; bottom row, the 12 never used" style="width: 100%; height: auto; margin-top: 16px">
+        <p class="h3">On our data</p>
+        <p class="p" style="margin-top: 8px">20 painters from WikiArt, 10 of them impressionists. For each painter, 12 paintings train the model and 12 others are a never-used control. 40 models, 3,200 images with the paper's prompts.</p>
+        <img src="assets/5dc293e9565a369d4f015acd2c1ec04a.jpg" alt="Monet's 24 paintings: top row, the 12 used to train the model; bottom row, the 12 never used" style="width: 100%; height: auto; margin-top: 14px">
         <p class="sm" style="margin-top: 6px">Monet. Top row: the 12 the model learned from. Bottom row: the control lot.</p>
+        <p class="p" style="margin-top: 14px"><span class="lab">Question.</span>Does the score hold against look-alikes?<br><span class="lab">Test.</span>Three candidate sets (Fig. 1).<br><span class="lab">Result.</span>Near chance within the painter.</p>
         </div>
         <div>
-        <p class="p">The closer the paintings the 12 used ones are ranked against, the lower the score.</p>
-        <img src="assets/1991c9f8e4a857cec0eb6562534e1274.png" alt="Figure 1: recall over chance at three levels" style="width: 100%; height: auto; margin-top: 10px">
-        <p class="sm" style="margin-top: 6px">Fig. 1. Recall@10 divided by chance, 10 impressionists, one line per feature.</p>
+        <img src="assets/9051945d1c1340d645ef768b4f2778c7.png" alt="Figure 1: recall over chance at three levels" style="width: 100%; height: auto">
+        <p class="sm" style="margin-top: 4px">Fig. 1. Recall@10 / chance, 10 impressionists, one line per feature.</p>
         </div>
         </div>
       </div>
     </div>
-  </div><div style="flex-shrink: 0; padding-top: 4px">
-    <p class="h2">2. Why? What the benchmark measures.</p>
-    <div style="display: grid; grid-template-columns: 1.45fr 1fr; margin-top: 18px">
+    <p class="take">Among a painter's own paintings, the method is near chance (about 1.1×): the score may follow resemblance, not use.</p>
+  </div>
+
+  <!-- section 2 -->
+  <div style="flex-shrink: 0; padding-top: 4px">
+    <p class="h2" style="border-top: none; padding-top: 6px">2. Why? The benchmark rewards resemblance, not influence.</p>
+    <div style="display: grid; grid-template-columns: 1.9fr 1fr; margin-top: 18px">
       <div style="padding-right: 40px">
         <p class="h3" style="background: #6E7B9B; color: #fff; padding: 10px 18px; font-size: 31px">Similarity follows style and subject</p>
-        <p class="p" style="margin-top: 8px"><b>An unused painting has no influence</b>: a metric that tracked influence should not tell two unused paintings apart. We compare them on 960 images from 6 prompts of our own.</p>
-        <img src="assets/c24c4299b375128a9bc74ca7f48295a6.png" alt="Figure 2: probability that a painting of the first group is ranked above one of the second, for style and subject" style="width: 78%; height: auto; margin-top: 14px">
-        <p class="sm" style="margin-top: 6px">Fig. 2. Probability that a painting of the first group is ranked above one of the second, 95% interval (0.5: no effect).</p>
-        <div style="display: grid; grid-template-columns: auto 1fr; gap: 28px; align-items: center; margin-top: 14px; border-top: 1px solid #111; padding-top: 12px">
+        <p class="p" style="margin-top: 8px"><span class="lab">Question.</span>Does the metric follow influence, or style and subject?<br><span class="lab">Test.</span>An unused painting has no influence: a metric that tracked influence should not tell two unused paintings apart. We compare them on 960 images from 6 prompts of our own.</p>
+        <div style="display: grid; grid-template-columns: 860px 1fr; gap: 36px; margin-top: 10px; align-items: start">
           <div>
-            <p class="h3" style="font-size: 28px">Subject trap</p>
-            <p style="margin: 2px 0 0 0; font-size: 84px; font-weight: 700; line-height: 1; color: #6E7B9B; letter-spacing: -2px; white-space: nowrap">up to 76%</p>
+            <img src="assets/5acd6cf4b7dd68c158d6c31390f97f5a.png" alt="Figure 2: probability that a painting of the first group is ranked above one of the second, for style and subject" style="width: 100%; height: auto">
+            <p class="sm" style="margin-top: 4px">Fig. 2. Probability that a painting of the first group is ranked above one of the second, 95% interval (0.5: no effect).</p>
           </div>
-          <p class="p" style="font-size: 26px">of pairs, an unused painting showing the subject is ranked above a used one that does not (61% for CSD, 76% for CLIP). Only SSCD escapes it (53%).</p>
+          <div style="border-left: 1px solid #111; padding-left: 28px; padding-top: 6px">
+            <p class="p" style="margin: 0"><span class="lab">Result.</span>Both move the score (Fig. 2). Subject trap:</p>
+            <p style="margin: 6px 0 0 0; font-size: 84px; font-weight: 700; line-height: 1; color: #6E7B9B; letter-spacing: -2px; white-space: nowrap">up to 76%</p>
+            <p class="p" style="font-size: 26px; margin-top: 12px">of pairs, an unused painting showing the subject is ranked above a used one that does not (61% for CSD, 76% for CLIP). Only SSCD escapes it (53%).</p>
+          </div>
         </div>
       </div>
       <div style="padding-left: 40px; border-left: 1px solid #111">
-        <p class="h3" style="background: #3F4047; color: #fff; padding: 10px 18px; font-size: 31px; white-space: nowrap">Presence is not influence, painting by painting</p>
-        <p class="p" style="margin-top: 8px">The benchmark counts all 12 used paintings as influential on every image. Yet <b>nothing guarantees that each painting, taken separately, can be considered influential</b>.</p>
-        <p class="p" style="margin-top: 14px"><b>The influence of a painting</b> on an image is how much the model's denoising loss on that image rises when it is retrained without the painting. For Sisley and Rembrandt: 12 models, each without one painting, the same 40 images. Chance level: the same computation on the other painter's images, which serve as a negative control.</p>
-        <p class="p" style="margin-top: 14px"><b>We detect no painting-specific effect</b>: difference −0.04 [−0.16, 0.08] (0: no effect; 2 painters: not proof of a zero effect).</p>
-        <p class="p" style="margin-top: 14px"><b>The benchmark's 12 correct answers establish presence, not individual influence.</b></p>
+        <p class="h3" style="background: #3F4047; color: #fff; padding: 10px 18px; font-size: 31px">Presence is not influence</p>
+        <p class="p" style="margin-top: 8px"><span class="lab">Question.</span>The benchmark counts all 12 used paintings as influential on every image. Is each one influential on its own?</p>
+        <p class="p" style="margin-top: 12px"><span class="lab">Test.</span><b>The influence of a painting</b> on an image: the rise of the model's denoising loss when it is retrained without the painting. Sisley and Rembrandt, 12 models each, 40 images; control: the other painter's images.</p>
+        <p class="p" style="margin-top: 12px"><span class="lab">Result.</span><b>We detect no painting-specific effect</b>: −0.04 [−0.16, 0.08] (0: no effect; 2 painters: not proof of a zero effect). <b>The benchmark's 12 correct answers establish presence, not individual influence.</b></p>
       </div>
     </div>
-    <p style="margin: 20px 0 0 0; font-size: 33px; line-height: 1.2"><b>The benchmark's score follows style and subject, and its reference is <span style="color: #3F4047">presence</span>: a metric that measured <span style="color: #7A5C2A">influence</span> would not score well on it.</b></p>
+    <p class="take">The score follows style and subject, and its 12 answers mark <span style="color: #3F4047">presence</span>, not <span style="color: #7A5C2A">influence</span>.</p>
   </div>
+
+  <!-- section 3 -->
   <div style="flex-shrink: 0; padding-top: 4px">
-    <p class="h2">3. Make one painting influential, and the tools find it.</p>
-    <p class="p" style="margin-top: 12px">No single painting of a lot of 12 shows a measurable influence. Controlled positive case: one appears 5 times in its lot (Sisley, Rembrandt).</p>
+    <p class="h2" style="border-top: none; padding-top: 6px">3. Make one painting influential, and the tools find it.</p>
+    <p class="p" style="margin-top: 12px"><span class="lab">Question.</span>When one painting surely shapes the images, which tools find it?</p>
     <div style="display: grid; grid-template-columns: 1fr 0.92fr 1.18fr; margin-top: 14px">
       <div style="padding-right: 36px">
         <p class="h3" style="background: #7A5C2A; color: #fff; padding: 10px 18px; font-size: 31px">The loss sees it</p>
-        <img src="assets/60b998118c44a4e9f0c6b620c2c65355.jpg" alt="The Sisley painting made influential, and the four generated images whose loss rises most without it" style="width: 100%; height: auto; margin-top: 10px">
-        <p class="sm" style="margin-top: 4px">The painting (×5), and the 4 images it influences most.</p>
-        <p class="p" style="margin-top: 8px"><b>Without it, the loss rises on 98% and 100% of its painter's images</b>, not on the other painter's.</p>
+        <p class="p" style="margin-top: 12px"><span class="lab">Question.</span>Is a repeated painting influential?<br><span class="lab">Test.</span>Copy one 5 times (Sisley, Rembrandt), retrain without it.<br><span class="lab">Result.</span><b>The loss rises on 98% and 100% of its painter's images</b> (14% and 45% of the other's).</p>
+        <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-top: 12px; width: 88%">
+          <div><p class="sm" style="color: #111; font-weight: 700; margin-bottom: 4px">The painting</p><img src="assets/8758eafee04ddf294e60bcfae22facb4.jpg" alt="Rembrandt's painting A_01, a young woman" style="width: 100%; aspect-ratio: 1; object-fit: cover"></div>
+          <div><p class="sm" style="color: #111; font-weight: 700; margin-bottom: 4px">With it (×5)</p><img src="assets/39edd959f2b7cf8c2ce1c350f1ba45b8.png" alt="Image generated with the painting copied 5 times in training: a young woman" style="width: 100%; aspect-ratio: 1; object-fit: cover"></div>
+          <div><p class="sm" style="color: #111; font-weight: 700; margin-bottom: 4px">Without it</p><img src="assets/0aadfeb2a40a7cd16bc6c4dfb6addd05.png" alt="Image generated without the painting, same prompt and seed: a bearded man" style="width: 100%; aspect-ratio: 1; object-fit: cover"></div>
+        </div>
+        <p class="sm" style="margin-top: 4px">Rembrandt, same prompt and seed. Over the 32 such pairs, the image with it is closer to it in 91–100% of them.</p>
       </div>
       <div style="padding: 0 36px; border-left: 1px solid #111">
         <p class="h3" style="background: #6E7B9B; color: #fff; padding: 10px 18px; font-size: 31px">Similarity finds it</p>
-        <p class="p" style="margin-top: 12px">On the images of this model, every feature ranks the influential painting first or nearly so among the painter's 24: median rank 1 to 1.75 without a subject, 1 to 3.75 with the genre prompt.</p>
-        <p class="p" style="margin-top: 14px">It is preferred to the paintings of the same genre, used or not, in at least 82% of pairs.</p>
-        <p class="p" style="margin-top: 14px"><b>Once a painting is truly influential, similarity points to it.</b></p>
+        <p class="p" style="margin-top: 12px"><span class="lab">Question.</span>Does similarity point to the repeated painting?<br><span class="lab">Test.</span>Rank it among the painter's 24, on the images of this model.<br><span class="lab">Result.</span>Every feature ranks it first or nearly so: median rank 1 to 1.75 without a subject, 1 to 3.75 with the subject prompt. It is preferred to the paintings of the same genre, used or not, in at least 82% of pairs.</p>
+        <p class="p" style="margin-top: 12px"><b>Once a painting is truly influential, similarity points to it.</b></p>
       </div>
       <div style="padding-left: 36px; border-left: 1px solid #111">
         <p class="h3" style="background: #3F4047; color: #fff; padding: 10px 18px; font-size: 31px">Presence finds it among its style</p>
-        <p class="p" style="margin-top: 12px">Among the 240 impressionist paintings, it is harder to find. Presence keeps 12: 10 used Sisley paintings, the influential one first.</p>
-        <img src="assets/ab9f26a9aaadd88fca077b86b1801cde.png" alt="Figure 3: median rank of the influential painting among the 240 and among the 12 kept by presence" style="width: 68%; height: auto; margin-top: 8px">
+        <p class="p" style="margin-top: 12px"><span class="lab">Question.</span>Does presence find it among its style?<br><span class="lab">Test.</span>Mix it among the 240 impressionist paintings.<br><span class="lab">Result.</span>Presence keeps 12, the influential one first. There, it ranks 1 to 2 without a subject (up to 9 among the 240), 1 to 5 with the subject prompt (up to 28.5; Fig. 3).</p>
+        <img src="assets/5f53407070093d79943e4718a7d628aa.png" alt="Figure 3: median rank of the influential painting among the 240 and among the 12 kept by presence" style="width: 61%; height: auto; margin-top: 8px">
         <p class="sm" style="margin-top: 4px">Fig. 3. Median rank among the 240 (open) and among the 12 kept (filled).</p>
       </div>
     </div>
-    <p style="margin: 20px 0 0 0; font-size: 33px; line-height: 1.2"><b>Each question needs its own tool: <span style="color: #3F4047">presence</span> for use, retraining for <span style="color: #7A5C2A">influence</span>, then <span style="color: #6E7B9B">similarity</span> finds it.</b></p>
+    <p class="take">Each question needs its own tool: <span style="color: #3F4047">presence</span> for use, retraining for <span style="color: #7A5C2A">influence</span>, then <span style="color: #6E7B9B">similarity</span> finds it.</p>
   </div>
+
+  <!-- references -->
   <div class="thin" style="margin-top: auto; padding-top: 12px">
     <p class="sm" style="font-size: 20px"><b style="color: #111">References.</b> [1] Wang et al., Evaluating data attribution for text-to-image models, ICCV 2023.</p>
   </div>
