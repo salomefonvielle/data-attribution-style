@@ -1,102 +1,89 @@
 \section{Can similarity and presence recover influence?}\label{sec:leads}
-Section~\ref{sec:presence} found no measurable influence of a single painting among the 12 of a lot. We still ask
-what similarity says about influence, starting from a generated image (Section~\ref{sec:prompt}), what presence says
-about it, starting from the model (Section~\ref{sec:membership}), and whether combining the two does better
-(Section~\ref{sec:combine}): if a method designated the most influential painting far more often than chance, it
-would contradict this finding.
-
-Throughout this section, we compare methods by their \emph{error rate}: the share of unused paintings among the 12
-a method designates in the painter's 24 (50\% by chance, 0 for a perfect method; all methods: Figure~\ref{fig:methods}).
+Section~\ref{sec:presence} found no measurable influence of a single painting among the 12 of a lot: on these lots, a
+method can be checked against presence, not against influence. We therefore make one painting influential by
+construction and check that our measure sees it (Section~\ref{sec:construct}). With this ground truth, we ask whether
+similarity finds the painting (Section~\ref{sec:prompt}) and what a test of presence adds
+(Section~\ref{sec:membership}). On the \emph{original lots} built in Section~\ref{sec:ourdata}, the question can
+only be presence: does a method find the 12 used paintings among the painter's 24? We score this by the \emph{error
+rate}: the share of unused paintings among the 12 it designates (50\% by chance, 0 for a perfect method; all methods:
+Figure~\ref{fig:methods}). With the painting made influential, we can ask the new question, influence: does a method
+find it?
 
 \begin{figure}[t]
   \fig{fig_all_methods.pdf}{error rate among the painter's 24 paintings for every method, chance at 50\%}
   \caption{Error rate of every method: share of unused paintings among the 12 it designates in the painter's 24
-  (chance 50\%), with 95\% intervals. Blue: from generated images (the best of the 5 features, with the prompt
-  without a subject, 20 painters; D-TRAK, 5 painters); orange: from the model, its denoising loss alone or
-  against a reference model (20 painters). The other model is an ideal bound.}
+  (chance 50\%), with 95\% intervals. Blue: similarity in its most favourable case (training prompt without a
+  subject, best of the 5 features, 20 painters; per painter: Appendix~\ref{sec:app-leads}); orange: from the model, its denoising loss alone or
+  against the base model (20 painters).}
   \label{fig:methods}
 \end{figure}
 
-\subsection{What similarity says about influence}\label{sec:prompt}
-\src{notebooks/\allowbreak 3\_\allowbreak beyond\_\allowbreak similarity/\allowbreak 3a\_\allowbreak no\_\allowbreak subject\_\allowbreak prompt.ipynb; results/\allowbreak tables/\allowbreak 3\_\allowbreak beyond\_\allowbreak similarity/\allowbreak no\_\allowbreak subject\_\allowbreak summary.csv, \allowbreak no\_\allowbreak subject\_\allowbreak per\_\allowbreak painter.csv; \allowbreak 1\_\allowbreak evaluation\_\allowbreak on\_\allowbreak our\_\allowbreak data/\allowbreak paper\_\allowbreak method\_\allowbreak levels.csv; \allowbreak 2\_\allowbreak understanding/\allowbreak nearest\_\allowbreak painting\_\allowbreak used.csv (2c, section 11)}
-\src{notebooks/\allowbreak 3\_\allowbreak beyond\_\allowbreak similarity/\allowbreak 3b\_\allowbreak dtrak.ipynb; results/\allowbreak tables/\allowbreak 3\_\allowbreak beyond\_\allowbreak similarity/\allowbreak dtrak\_\allowbreak pilot\_\allowbreak summary.csv}
-\emph{Without a subject.} Imposing a subject draws the metrics towards the paintings that show it
-(Section~\ref{sec:ourprompts}). With the training prompt alone (``a picture in the style of $\langle$new1$\rangle$
-art''), the case most favourable to the model reproducing its paintings, each model generates 16 images. The error
-rate hardly falls: from 43--47\% to 41--46\% for the 10 impressionists, far from the 33\%
-(8 used paintings of 12) fixed in advance as the threshold. Yet for 75 to 83\% of the images (20 painters), the most
-similar of the painter's 24 paintings is a used one (61 to 70\% with our subject prompts, 50\% by chance). Each image
-closely resembles one or two paintings of its lot, and only those: averaging the 16 images of a model still gives
-only 6.7 to 7.4 used paintings of 12 (per painter: Appendix~\ref{sec:app-painters}). Similarity finds the paintings an image reproduces; are they those that
-influenced it? Our rules do not let us answer: the comparison was to be read only if a painting had a measurable
-influence, and none has (Section~\ref{sec:presence}). For the record only: the painting whose removal raises the loss
-most is the most similar of the 12 used for 14\% (CLIP) to 26\% (SSCD) of the images. For four of the five features
-this is more than on the other painter's images (9 to 14\%); CLIP does the reverse (28\%). With 2 painters, this is at
-most a hint that similarity follows influence.
-
-\emph{Through the weights.} D-TRAK~\cite{zheng2024intriguing} does not compare appearances: from the gradients of the
-model's output with respect to the weights Custom Diffusion learned, it estimates how much each painting pushes the
-model towards a generated image. Against presence, on a pilot of 5 painters chosen before the run, it does no better
-than the features on the same painters (47\% error, against 45 to 48\%; Figure~\ref{fig:methods}). But it targets influence, not presence. Its best-scored
-painting among the 12 used is the one whose removal raises the loss most for 24\% of the images [15, 33] (Sisley and Rembrandt); for the
-reason above, we do not interpret this figure.
-
-\subsection{What presence says about influence}\label{sec:membership}
-\src{notebooks/\allowbreak 3\_\allowbreak beyond\_\allowbreak similarity/\allowbreak 3c\_\allowbreak membership.ipynb; results/\allowbreak tables/\allowbreak 3\_\allowbreak beyond\_\allowbreak similarity/\allowbreak membership\_\allowbreak summary.csv}
-Instead of starting from a generated image, we present each of the painter's 24 paintings to the model, as during
-training: we add noise to the painting, and the model, conditioned on the training prompt, predicts the noise that was
-added. The error of this prediction is the denoising loss, the quantity training lowered on the 12 paintings of the lot
-(averaged over 10 noise levels and 2 noise draws, the same for every painting and model). A model should do better on
-the paintings it was trained on. The
-loss alone is not enough: some paintings are easier to denoise for any model, and the error rate stays at chance (the
-rule fixed in advance asked for 8 of 12). Compared with a model that has not seen the painting, the answer becomes
-clear. With the base Stable Diffusion, which is public, as the reference (its loss minus the customized model's), the
-error rate falls to 8\% (Figure~\ref{fig:methods}), and every painter is above 8 of 12; we added this score after the first run. With the
-painter's other model, trained on the other lot, it is 0\% for all 20 painters; no auditor has such a model, so this
-is an ideal bound.
-
-Presence tells which paintings can have influenced the images, not which one influenced a given image: the loss gives
-the same ranking for every image.
-
-\subsection{Combining similarity and presence}\label{sec:combine}
-Similarity confuses the used paintings with unused ones that look like them (Section~\ref{sec:ourprompts}); the
-membership test separates them, but says nothing about a given image. We chain them: the membership test keeps the 12
-paintings most likely used among the 24; among these, similarity designates the closest one to each image. We compare
-four methods: similarity alone, presence then similarity, D-TRAK alone, presence then D-TRAK. Measure: how often the
-designated painting is the most influential one (Section~\ref{sec:presence}). Rule, fixed before the
-runs: the combination helps if it beats similarity alone and chance among the 12 kept (1/12), since discarding unused
-paintings alone doubles chance. The question has no answer at this grain: no painting stands out beyond chance (Section~\ref{sec:presence}), so the rule is not read. For the record only, presence then
-similarity designates the painting whose removal raises the loss most for 14\% (CLIP) to 26\% (SSCD) of the images,
-presence then D-TRAK for 21\% [13, 30], against 8\% for a random choice among the 12 kept.
-
 \subsection{A painting influential by construction}\label{sec:construct}
-\src{notebooks/\allowbreak 4\_\allowbreak influence\_\allowbreak by\_\allowbreak construction/\allowbreak 4a, 4b, read\_42\_43.py, 4c, read\_4c.py; results/\allowbreak tables/\allowbreak 4\_\allowbreak influence\_\allowbreak by\_\allowbreak construction/\allowbreak control\_\allowbreak summary.csv, \allowbreak influence\_\allowbreak by\_\allowbreak construction\_\allowbreak 42\_\allowbreak 43.csv, \allowbreak presence\_\allowbreak among\_\allowbreak impressionists.csv}
-Since no painting is influential on its own in a lot of 12, we make one influential. For Sisley and Rembrandt, one
-painting of lot~A is copied 4 more times into the lot (16 files), and the model is trained as before (same script,
-250 steps). The model of Section~\ref{sec:presence} trained without this painting serves as the comparison. A first
-attempt evaluated each model on its own images: the loss differs from one training seed to another, this hid the
-effect, and its rule was not met. We then measure both models on the same 128 images, as in
-Section~\ref{sec:presence}: 64 of the painter, generated by two other models trained on the same lot with other seeds,
-and 64 of the other painter as control. All thresholds were fixed before the runs; only the condition for reading
-the similarity and presence rules changed, from the first attempt to this measure.
+\src{notebooks/\allowbreak 4\_\allowbreak influence\_\allowbreak by\_\allowbreak construction/\allowbreak 4a, 4b; results/\allowbreak tables/\allowbreak 4\_\allowbreak influence\_\allowbreak by\_\allowbreak construction/\allowbreak control\_\allowbreak summary.csv}
+\emph{Protocol.} Since no painting is influential on its own in a lot of 12, we make one influential: for Sisley
+and Rembrandt, one painting of lot~A is copied 4 more times into the lot (16 files), and the model is trained as
+before (same script, 250 steps). The model of Section~\ref{sec:presence} trained without this painting serves as the
+comparison. We measure the effect of removing the painting as in Section~\ref{sec:presence}, here on 128 images: 64
+of the painter, generated by two other models trained on the same lot with other seeds, and 64 control images,
+generated by the other painter's models. We report the share of images whose loss rises when the painting is
+removed and, as in Section~\ref{sec:presence}, how much more it rises on the painter's images than on the control
+images (rule fixed in advance: interval above 0).
 
-\emph{The measure sees it.} Removing the painting raises the loss more on its painter's images than on the other
-painter's: difference $0.00078$ [$0.00068$, $0.00088$] for Sisley, $0.00093$ [$0.00078$, $0.00108$] for Rembrandt
-(rule: interval above 0). The loss rises for 98\% and 100\% of the painter's images. The measure of
-Section~\ref{sec:presence} can thus see an influential painting: its null result there comes from the lot, not from a
-blind measure.
+\emph{Result: the measure sees it.} Removing the copied painting raises the loss on 98\% (Sisley) and 100\%
+(Rembrandt) of the painter's images, against 14\% and 45\% of the control images: the rise is specific to the
+painter, and the rule is met for both (figures in Appendix~\ref{sec:app-loo}). A painting of the original lots has at
+most about 2\% of this influence. The measure thus detects an influential painting when there is one. That it
+found nothing in Section~\ref{sec:presence} is therefore not a failure of the measure: in a lot of 12, no painting
+is influential on its own.
 
-\emph{Similarity finds it.} On the 32 images of the model with the copies (16 per prompt), every feature ranks the
-painting made influential first or nearly so among the painter's 24: median rank 1 to 1.75 without a subject, 1 to
-3.75 with the genre prompt, and it is preferred to the paintings of the same genre, used or not, in at least 83\% of
-pairs. The rule (median rank at most 3 and both preferences above 0.5, for at least 3 of 5 features) is met for both
-prompts (5 of 5 and 4 of 5; CLIP fails it with the genre prompt). D-TRAK ranks it 2.25 without a subject, but 11.25
-with the genre prompt.
+\subsection{What similarity recovers}\label{sec:prompt}
+\src{notebooks/\allowbreak 4\_\allowbreak influence\_\allowbreak by\_\allowbreak construction/\allowbreak 4a, read\_42\_43.py, 4c, read\_4c.py; results/\allowbreak tables/\allowbreak 4\_\allowbreak influence\_\allowbreak by\_\allowbreak construction/\allowbreak influence\_\allowbreak by\_\allowbreak construction\_\allowbreak 42\_\allowbreak 43.csv, \allowbreak presence\_\allowbreak among\_\allowbreak impressionists.csv}
+\emph{Setting.} The model with the copies generates 32 images: 16 with the training prompt alone, without a subject,
+and 16 with the subject prompt of Section~\ref{sec:ourprompts} that matches the copied painting (a landscape for
+Sisley, a portrait for Rembrandt): it steers the images towards the painting's subject, but also puts the other
+paintings of that subject in competition. For each image and each of the 5 features, we rank the candidate paintings from
+the most to the least similar and note the place of the copied painting; Table~\ref{tab:ranks} gives its median
+place over the images, from the best to the worst feature.
 
-\emph{Presence helps when the painting is hidden among its style.} Among the painter's 24, presence cannot help: the
-painting is already ranked about first (0 of 5). We then mix it with the 240 paintings of the 10 impressionists
-(Sisley only). Similarity alone ranks it lower there: median rank 1 to 9 without a subject, 1 to 28.5 with the genre
-prompt. The membership test of Section~\ref{sec:membership} keeps 12 of the 240: 10 used paintings of Sisley,
-including the one made influential, which it ranks first, and 2 paintings of other painters, none of Sisley's unused
-lot. Among these 12, the median rank falls by at least 1 for 4 of 5 features without a subject and 3 of 5 with the
-genre prompt (CLIP: from 9 to 2 and from 28.5 to 5; ViT already ranked it about first, as did SSCD with the genre prompt), which meets the rule.
+\begin{table}[h]
+  \caption{Median rank of the copied painting by similarity, from the best to the worst of the 5 features
+  (1: ranked first). Among the 240 paintings of the 10 impressionists (Sisley only), the best feature is ViT
+  without a subject and SSCD with the subject prompt, the worst CLIP in both cases.}
+  \label{tab:ranks}
+  \small
+  \begin{tabular}{lcc}
+    \toprule
+    Prompt & painter's 24 & 240 impressionists \\
+    \midrule
+    no subject & 1 to 1.75 & 1 to 9 \\
+    subject prompt & 1 to 3.75 & 1 to 28.5 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\emph{Similarity finds the painting made influential} among the painter's 24: every feature ranks it first or
+nearly so, and the rule is met for both prompts (5 of 5 features, then 4 of 5; Appendix~\ref{sec:app-leads}). The
+task gets harder with more candidates of the same style, and harder still when the prompt imposes a subject, the
+trap of Section~\ref{sec:ourprompts}: among the 240 impressionist paintings with the subject prompt, CLIP ranks about
+27 paintings before it.
+
+\subsection{What presence adds}\label{sec:membership}\label{sec:combine}
+\src{notebooks/\allowbreak 3\_\allowbreak beyond\_\allowbreak similarity/\allowbreak 3c\_\allowbreak membership.ipynb; results/\allowbreak tables/\allowbreak 3\_\allowbreak beyond\_\allowbreak similarity/\allowbreak membership\_\allowbreak summary.csv}
+\src{notebooks/\allowbreak 4\_\allowbreak influence\_\allowbreak by\_\allowbreak construction/\allowbreak read\_42\_43.py, 4c, read\_4c.py; results/\allowbreak tables/\allowbreak 4\_\allowbreak influence\_\allowbreak by\_\allowbreak construction/\allowbreak influence\_\allowbreak by\_\allowbreak construction\_\allowbreak 42\_\allowbreak 43.csv, \allowbreak presence\_\allowbreak among\_\allowbreak impressionists.csv}
+\emph{A membership test finds the used paintings.} A model denoises better the paintings it was trained on. For each
+of the painter's 24 paintings, we therefore measure its denoising loss and designate as used the 12 where it is
+lowest. Alone, this loss fails (50\% error, chance): some paintings are easy to denoise for any model, whether it saw
+them or not. It must be compared with the loss of a model that never saw these paintings: with the base Stable
+Diffusion, which is public, the error falls to 8\% (Figure~\ref{fig:methods}; score added after the first run): the
+model also learns the painter's style, but it remembers its own paintings far better. The test looks only at the paintings, never at the generated images: it ranks the 24 paintings once, in the same order
+whatever the image, so it cannot tell which painting influenced a given image.
+
+\emph{Presence helps when the painting is hidden among its style.} Presence tells which paintings were used,
+similarity which one resembles an image: we chain them. First, the membership test keeps the 12 paintings it judges
+used; then similarity looks for the closest one to the image among these 12 only. Among the painter's 24, this filter
+is useless: similarity already ranks the influential painting first. It becomes useful in the hard case, among the
+240 impressionist paintings (Sisley). There, the membership test keeps 10 used paintings of Sisley, including the
+copied one, and 2 paintings of other painters. Among these 12, the copied painting climbs back to the top: its median
+rank goes from 1--9 to 1--2 without a subject, and from 1--28.5 to 1--5 with the subject prompt
+(Table~\ref{tab:ranks}). The rule fixed before the run is met (at least 3 of 5 features gain one place or more); the
+others already ranked it first.

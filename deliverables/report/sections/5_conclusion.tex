@@ -11,10 +11,10 @@ Each question thus needs its own tool and its own ground truth. Whether a work w
 is answered from the model, by a membership test. Which works influenced an image, the question of attribution, can
 be evaluated only by retraining without them, not by their presence in the training set; at the lot size of the
 style setting, such retraining finds no single painting whose influence stands out. When one painting is made influential by repeating it, the same retraining sees it, similarity ranks it first among
-the painter's paintings, and presence helps find it among the paintings of the same style (Section~\ref{sec:construct}).
+the painter's paintings, and presence helps find it among the paintings of the same style (Section~\ref{sec:leads}).
 
 \emph{Limits.} Our setting favours memorisation: 12 paintings per model, 250 training steps; with larger training
 sets, each painting weighs less. We use a single base model, Stable Diffusion~1.4; the ground truth for influence
-covers 2 painters, D-TRAK 5 painters against presence. The painting made influential covers 2 painters and a single way of making it influential,
+covers 2 painters. The painting made influential covers 2 painters and a single way of making it influential,
 repetition in the lot. Next steps: more painters, more
 paintings per model, and the unlearning-based attribution of the same authors~\cite{wang2024unlearning}.

@@ -2,7 +2,8 @@
 
 A1 portrait (594 x 841 mm), in English, for the poster session of 5 January.
 
-- `poster.pdf`: the poster to print (A1, one page). Made in a Claude design canvas; exported on 27 December.
+- `poster.pdf`: the poster to print (A1, one page). Made in a Claude design canvas; exported on 28 December. One digit
+  was then corrected in the canvas and in the three files here ("at least 82%", not 83%: the lowest value is 0.827).
 - `poster_preview.png`: the same poster as an image (2245 x 3179 px).
 - `web/poster.html` and `web/assets/`: the poster as a standalone HTML page with its images and figures; open it in a
   browser and print it to A1 with no margins to rebuild `poster.pdf`. Assets are named by their upload id.

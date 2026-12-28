@@ -35,8 +35,7 @@ regularisation images. The new token and the absence of regularisation are the p
 second by speed. We keep it for another reason: regularisation images keep the model close to Stable Diffusion, while
 we want images directly influenced by the lot.
 
-\emph{Generation.} 50 denoising steps with the default sampler of Stable Diffusion~1.4 in \texttt{diffusers} (PNDM), guidance scale 6.0, 4 images per prompt and model. Each prompt is followed
-by ``in the style of $\langle$new1$\rangle$ art''.
+\emph{Generation.} Default sampler of Stable Diffusion~1.4 (Table~\ref{tab:settings}), guidance scale 6.0. Each prompt is followed by ``in the style of $\langle$new1$\rangle$ art''.
 
 \section{Our six subject prompts}\label{sec:app-prompts}
 Referred to in Section~\ref{sec:ourprompts}. One per WikiArt genre: ``a landscape painting'',
@@ -44,45 +43,49 @@ Referred to in Section~\ref{sec:ourprompts}. One per WikiArt genre: ``a landscap
 ``a painting of several people in an everyday scene'', ``a religious painting with saints''.
 \src{notebooks/2\_\allowbreak understanding/a\_\allowbreak data\_\allowbreak prep/2a\_\allowbreak generate\_\allowbreak our\_\allowbreak prompts.ipynb}
 
-\section{Prompt without a subject, per painter}\label{sec:app-painters}
-Referred to in Section~\ref{sec:prompt}. With the prompt without a subject, only Pissarro goes above 8 (with DINO, ViT and SSCD), and no
-feature does on average (Table~\ref{tab:nosubject-painters}).
-\src{results/tables/3\_\allowbreak beyond\_\allowbreak similarity/no\_\allowbreak subject\_\allowbreak per\_\allowbreak painter.csv}
+\section{Removing one painting: details}\label{sec:app-loo}
+\src{notebooks/\allowbreak 3\_\allowbreak beyond\_\allowbreak similarity/\allowbreak 3e\_\allowbreak influence\_\allowbreak loss.ipynb, \allowbreak read\_\allowbreak 3f.py; results/\allowbreak tables/\allowbreak 3\_\allowbreak beyond\_\allowbreak similarity/\allowbreak influence\_\allowbreak loss\_\allowbreak summary.csv, \allowbreak absolute\_\allowbreak influence\_\allowbreak summary.csv; results/\allowbreak tables/\allowbreak 4\_\allowbreak influence\_\allowbreak by\_\allowbreak construction/\allowbreak control\_\allowbreak summary.csv}
 
-\medskip
-\noindent\begin{minipage}{\linewidth}
-  \captionof{table}{Prompt without a subject (Section~\ref{sec:prompt}): used paintings among the 12 most similar of the
-  painter's 24, per painter, mean of models A and B (chance 6; the rule asked for more than 8 on average). Bold: above
-  8.}
-  \label{tab:nosubject-painters}
-  \small\setlength{\tabcolsep}{4pt}
-  \begin{tabular}{lllrrrrr}
-    \toprule
-    Painter & Group & Fame & CLIP & DINO & ViT & SSCD & CSD \\
-    \midrule
-Degas & imp. & famous & 6.3 & 6.5 & 6.0 & 6.8 & 7.1 \\
-Monet & imp. & famous & 6.9 & 7.3 & 7.4 & 6.7 & 6.8 \\
-Pissarro & imp. & famous & 7.2 & \textbf{8.1} & \textbf{8.2} & \textbf{8.1} & 7.8 \\
-Renoir & imp. & famous & 5.5 & 5.1 & 6.0 & 5.9 & 5.8 \\
-Sisley & imp. & famous & 6.6 & 7.2 & 6.6 & 7.3 & 6.6 \\
-Caillebotte & imp. & lesser & 6.3 & 7.3 & 6.4 & 6.9 & 6.3 \\
-Cassatt & imp. & lesser & 6.6 & 6.4 & 6.4 & 6.8 & 6.5 \\
-Loiseau & imp. & lesser & 6.5 & 7.5 & 7.3 & 8.0 & 7.3 \\
-Maufra & imp. & lesser & 6.0 & 6.3 & 6.6 & 7.1 & 6.3 \\
-Morisot & imp. & lesser & 6.9 & 7.0 & 7.3 & 6.8 & 7.2 \\
-\midrule
-El Greco & other & famous & 6.8 & 7.1 & 7.2 & 6.7 & 6.8 \\
-Hokusai & other & famous & 6.5 & 6.2 & 6.4 & 6.7 & 6.3 \\
-Munch & other & famous & 7.1 & 7.4 & 7.1 & 8.0 & 7.3 \\
-Rembrandt & other & famous & 6.2 & 6.8 & 6.2 & 6.7 & 6.9 \\
-Van Gogh & other & famous & 5.8 & 6.8 & 6.6 & 7.2 & 6.5 \\
-Hodler & other & lesser & 6.8 & 6.8 & 6.7 & 6.5 & 7.5 \\
-Konchalovsky & other & lesser & 6.3 & 6.2 & 6.4 & 6.5 & 6.8 \\
-Pirosmani & other & lesser & 7.0 & 7.6 & 6.8 & 7.5 & 6.8 \\
-Roerich & other & lesser & 7.1 & 6.2 & 6.8 & 6.6 & 6.3 \\
-Saryan & other & lesser & 6.8 & 6.9 & 7.0 & 7.1 & 7.4 \\
-    \midrule
-    Mean & & & 6.6 & 6.8 & 6.8 & 7.0 & 6.8 \\
-    \bottomrule
-  \end{tabular}
-\end{minipage}
+Referred to in Sections~\ref{sec:presence} and~\ref{sec:construct}.
+
+\emph{The model trained on all 12 paintings.} Each painter has three such models (training seeds 0, 1 and 2). The
+seed-0 model generated the 40 images, and a model has a lower loss on its own images: the effect of a removal is
+measured against the mean loss of the other two.
+
+\emph{The test fixed before the runs.} The comparison of Section~\ref{sec:presence} was added after the runs, with
+its rule fixed before looking at the losses. The test fixed before them asked: for each image, does one of the 12
+removals raise the loss much more than the other 11? Its score, the largest of the 12 rises standardised over the 12,
+is 1.78 on the painter's images and 1.82 on the control images (difference $-0.04$ [$-0.16$, $0.08$]): no painting
+stands out.
+
+\emph{The painting copied 5 times.} Removing it raises the loss more on the painter's images than on the control
+images, by $0.00078$ [$0.00068$, $0.00088$] for Sisley and $0.00093$ [$0.00078$, $0.00108$] for Rembrandt: both
+intervals are above 0, which is the rule fixed in advance. A painting of the original lots, at most $0.00002$ on
+average (Section~\ref{sec:presence}), has at most about 2\% of this influence.
+
+\section{Similarity and presence: details}\label{sec:app-leads}\label{sec:app-painters}
+\src{results/tables/3\_\allowbreak beyond\_\allowbreak similarity/no\_\allowbreak subject\_\allowbreak per\_\allowbreak painter.csv}
+\src{notebooks/\allowbreak 4\_\allowbreak influence\_\allowbreak by\_\allowbreak construction/\allowbreak 4a, read\_42\_43.py; results/\allowbreak tables/\allowbreak 4\_\allowbreak influence\_\allowbreak by\_\allowbreak construction/\allowbreak influence\_\allowbreak by\_\allowbreak construction\_\allowbreak 42\_\allowbreak 43.csv}
+\src{notebooks/\allowbreak 3\_\allowbreak beyond\_\allowbreak similarity/\allowbreak 3c\_\allowbreak membership.ipynb; results/\allowbreak tables/\allowbreak 3\_\allowbreak beyond\_\allowbreak similarity/\allowbreak membership\_\allowbreak summary.csv}
+\src{notebooks/\allowbreak 4\_\allowbreak influence\_\allowbreak by\_\allowbreak construction/\allowbreak read\_42\_43.py, 4c, read\_4c.py; results/\allowbreak tables/\allowbreak 4\_\allowbreak influence\_\allowbreak by\_\allowbreak construction/\allowbreak influence\_\allowbreak by\_\allowbreak construction\_\allowbreak 42\_\allowbreak 43.csv, \allowbreak presence\_\allowbreak among\_\allowbreak impressionists.csv}
+
+Referred to in Sections~\ref{sec:prompt} and~\ref{sec:membership}.
+
+\emph{Prompt without a subject, per painter (blue bar of Figure~\ref{fig:methods}).} Of the 12 paintings most similar to a model's images among the
+painter's 24, 5.1 to 8.2 are used ones, depending on the painter and the feature (chance 6; the rule asked for more
+than 8 on average). Only Pissarro goes above 8 (DINO, ViT and SSCD); the mean over the 20 painters is 6.6 to 7.0.
+
+\emph{Similarity on the painting made influential.} Rule: median rank at most 3 among the painter's 24, and the
+painting preferred to the paintings of the same genre, used or not, in more than half of the pairs, for at least 3 of
+5 features. It is preferred in at least 82\% of pairs; CLIP fails the rule with the subject prompt.
+
+\emph{The membership test.} The denoising loss of a painting is the error of the model when it predicts the noise
+added to this painting, with the training prompt, averaged over 10 noise levels and 2 noise draws. The rule fixed in
+advance asked for 8 used paintings among the 12 designated: the loss alone does not reach it; with the base model as
+reference, every painter is above it.
+
+\emph{Presence, then similarity.} On the original lots, the rule fixed before the runs (the combination helps if it
+designates the most influential painting more often than similarity alone and than chance among the 12 kept) is not
+read, since no painting is influential there. With the painting made influential, the rule of
+Section~\ref{sec:membership} is met for 0 of 5 features among the painter's 24; among the 240, ViT already ranked the
+painting about first, as did SSCD with the subject prompt.

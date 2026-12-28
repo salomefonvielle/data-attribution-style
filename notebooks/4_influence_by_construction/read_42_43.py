@@ -1,7 +1,6 @@
-# 4.2 and 4.3 of notebook 4a, code of its section 12.2 unchanged except:
-#  - the gate is 4b.1 (met for both painters, notebook 4b) instead of 4.1 of 4a;
-#  - read on all 32 images of the duplicated model seed 0 per painter (16 per prompt), not only those labelled
-#    influential by the 4a measure (4b: the chosen painting raises the loss on 98% / 100% of its painter's images).
+# Rules 4.2 (similarity finds the painting made influential) and 4.3 (presence helps), thresholds in the header of
+# notebook 4a. Read on the per-image file of 4a, for all 32 images of the duplicated model seed 0 of each painter
+# (16 per prompt), rule 4b.1 being met for both painters (notebook 4b). Run from the repository root.
 import numpy as np, pandas as pd
 df = pd.read_csv('data/from_kaggle/influence_by_construction/influence_by_construction_per_image.csv')
 DESCRIPTORS = ['clip_b32', 'dino', 'vit', 'sscd', 'csd']

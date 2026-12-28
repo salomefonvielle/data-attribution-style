@@ -25,6 +25,7 @@ __pycache__/
 *.pdf
 !deliverables/report/*.pdf
 !deliverables/poster/*.pdf
+!results/figures/*.pdf
 *.mp4
 *.mov
 

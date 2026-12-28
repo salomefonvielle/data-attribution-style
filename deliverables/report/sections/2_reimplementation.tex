@@ -31,7 +31,7 @@ sections/2\_1\_draft\_for\_teodora.tex. Table~\ref{tab:repro} stays: 2.2.3 uses 
 \end{table}
 
 \subsection{On our data}\label{sec:ourdata}
-\subsubsection{Construction}
+\subsubsec{Construction}
 The 20 painters come from
 WikiArt: 10 impressionists and 10 from other styles, half famous and half lesser known in each group. For each painter
 we draw 60 works at random and keep, in that order, the first 24 colour paintings, after excluding by hand the drawings,
@@ -50,7 +50,7 @@ the used paintings among our paintings at three levels of difficulty, one per po
 
 \src{notebooks/\allowbreak 1\_\allowbreak evaluation\_\allowbreak on\_\allowbreak our\_\allowbreak data/\allowbreak data\_\allowbreak prep/\allowbreak 1a\_\allowbreak collect\_\allowbreak paintings.ipynb, 1b\_\allowbreak select\_\allowbreak paintings.ipynb, 1c\_\allowbreak overlap\_\allowbreak with\_\allowbreak artchive.ipynb; results/\allowbreak tables/\allowbreak limits/\allowbreak overlap\_\allowbreak with\_\allowbreak artchive.csv}
 
-\subsubsection{Models and generated images}\label{sec:models}
+\subsubsec{Models and generated images}\label{sec:models}
 \emph{Training.} For each painter we train two Custom Diffusion models~\cite{kumari2023multi} on Stable
 Diffusion~1.4, model~A on lot~A and model~B on lot~B, 40 models in all. As in the paper, the painter is named by a new token (``a picture in the style of
 $\langle$new1$\rangle$ art'') rather than by their name, so that the model carries what it learns from its lot rather
@@ -61,7 +61,7 @@ ChatGPT, 10 objects), followed by the style token: 3{,}200 images.
 
 \src{notebooks/\allowbreak 1\_\allowbreak evaluation\_\allowbreak on\_\allowbreak our\_\allowbreak data/\allowbreak data\_\allowbreak prep/\allowbreak 1e\_\allowbreak train\_\allowbreak models.ipynb, 1f\_\allowbreak paper\_\allowbreak prompts.ipynb}
 
-\subsubsection{Attribution}
+\subsubsec{Attribution}
 \emph{The method unchanged.} The paper's method turns each image into a vector with a network (the feature), then
 ranks the candidates by the similarity of their vector to that of the generated image: the top ones are designated as
 the paintings that were used. We apply it as it is: the paper's test prompts, its features (CLIP, DINO, ViT and

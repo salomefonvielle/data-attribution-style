@@ -67,13 +67,11 @@ def first_interval(name):
         label, _, rest = line.split(',', 2)
         rows[label] = re.search(r'[\d.]+ \[[\d.]+, [\d.]+\]', rest).group(0)
     return rows
-dtrak, member = first_interval('dtrak_pilot_summary.csv'), first_interval('membership_summary.csv')
+member = first_interval('membership_summary.csv')
 err = lambda v, lo, hi: (100 * (1 - v / 12), 100 * (1 - hi / 12), 100 * (1 - lo / 12))   # used among 12 -> error rate
 ROWS = [('Features, no subject (SSCD)', err(*interval(nosub.loc['sscd', 'main_used_among_12_per_image'])), BLUE),
-        ('D-TRAK, 5 painters', err(*interval(dtrak['D-TRAK (lambda 0.1)'])), BLUE),
         ("Model's loss alone", err(*interval(member["main: this model's loss"])), ORANGE),
-        ('Base model minus model', err(*interval(member['third: base model minus this model'])), ORANGE),
-        ("Other model minus model", err(*interval(member['second: other model minus this model'])), ORANGE)]
+        ('Base model minus model', err(*interval(member['third: base model minus this model'])), ORANGE)]
 fig, ax = plt.subplots(figsize=(3.33, 2.4))
 for i, (name, (v, lo, hi), c) in enumerate(ROWS):
     ax.barh(i, v, height=0.55, color=c)

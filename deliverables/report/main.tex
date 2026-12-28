@@ -12,9 +12,10 @@
 \newif\ifdraft
 \drafttrue
 \newcommand{\note}[1]{\ifdraft{\color{orange}\sffamily\small[#1]}\fi}
-% subsubsection headings on their own line, bold, normal size (acmart runs them in, small and italic)
+% subsubsection headings on their own line, bold, normal size (acmart runs them in, small and italic).
+% Under a new name, \subsubsec: acmart 2.14 and later stops with an error if \subsubsection itself is redefined.
 \makeatletter
-\renewcommand\subsubsection{\@startsection{subsubsection}{3}{\z@}{-.6\baselineskip \@plus -2\p@ \@minus -.2\p@}{.2\baselineskip}{\normalfont\normalsize\bfseries}}
+\newcommand\subsubsec{\@startsection{subsubsection}{3}{\z@}{-.6\baselineskip \@plus -2\p@ \@minus -.2\p@}{.2\baselineskip}{\normalfont\normalsize\bfseries}}
 \makeatother
 \newcommand{\src}[1]{\ifdraft{\raggedright\color{teal}\sffamily\scriptsize[source: #1]\par}\fi}
 % figure from results/figures/, or a grey box while it does not exist yet

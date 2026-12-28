@@ -1,6 +1,6 @@
 # The experiments we use
 
-State on 26 December 2026. This file lists the experiments kept for the report and the poster, in the order
+State on 28 December 2026. This file lists the experiments kept for the report and the poster, in the order
 of the storyline. Everything else in the repository is kept for the record only (last section).
 
 ## Problem
@@ -90,19 +90,37 @@ outputs of `DL_06_extract_features`; the Kaggle notebooks were not rerun.
 | Experiment | Question | Notebook | Kaggle | Result | Table |
 | --- | --- | --- | --- | --- | --- |
 | Four-case table within the painter's 24 paintings | Among the 12 most similar of his 24 paintings, how many were used? Chance: 6 of 12 | 2c | `DL_11_top12_measure` | CSD 6.5, SSCD 6.5, DINO 6.4, ViT 6.2, CLIP B/32 6.2 | `top12_used_lot.csv` |
-| Two checks used elsewhere in the report | Training length (125, 250, 1,000 steps, 3 painters; report section 2.4): does a longer training change the error rate? Nearest painting (report section 4.1): is the single most similar of the 24 a used one, with our subject prompts? | 2c, sections 10 and 11 | computed locally from `DL_06_extract_features` | Error rate 41 to 51 % at every length (CSD 0.42, 0.43, 0.43). Nearest painting used for 61 % (CLIP) to 70 % (SSCD) of the images | `training_length.csv`, `nearest_painting_used.csv` |
+| Two checks used elsewhere in the report | Training length (125, 250, 1,000 steps, 3 painters; report section 2.2.3): does a longer training change the error rate? Nearest painting (report section 4.2): is the single most similar of the 24 a used one, with our subject prompts? | 2c, sections 10 and 11 | computed locally from `DL_06_extract_features` | Error rate 41 to 51 % at every length (CSD 0.42, 0.43, 0.43). Nearest painting used for 61 % (CLIP) to 70 % (SSCD) of the images | `training_length.csv`, `nearest_painting_used.csv` |
 | Crossed experiment | How strongly does each metric react to use, style and subject, when only one of them changes? | 2d | `DL_13_crossed_use_style_subject` | use 0.56 to 0.61 with the same subject (0.52 to 0.56 with another subject), style 0.62 to 0.78, subject 0.59 to 0.81; CLIP falls into the subject trap (0.76), SSCD does not (0.53) | `crossed_use_style_subject.csv` |
 
 ## 3. Trying to do better
 
 Notebooks in `notebooks/3_beyond_similarity/`, tables in `results/tables/3_beyond_similarity/`. Each attempt gives the
 auditor a little more: choosing the prompt (3a), access to the weights (3b), a question asked to the model itself (3c).
+Then a ground truth for influence, by removing one painting at a time (3d, 3e).
 
 | Experiment | Question | Notebook | Kaggle | Result | Table |
 | --- | --- | --- | --- | --- | --- |
 | Prompt without a subject | With the training prompt alone ("a picture in the style of <new1> art"), the case most favourable to reproducing the paintings, do the metrics find the used paintings? Rule fixed in advance: main measure above 8 of 12 for one descriptor | 3a | `DL_17_no_subject` | rule not met: 6.6 (CLIP) to 7.0 (SSCD) of 12 [6.78, 7.24], against 6.1 to 6.5 with subjects and objects; 16 images per model, 640 in all. Not in the rule: the single most similar painting is a used one for 75 % (CLIP) to 83 % (DINO) of the images (chance 50 %). The images reuse one or two training paintings, not the whole lot | `no_subject_summary.csv`, `no_subject_per_painter.csv` |
 | D-TRAK on our test | Does an influence method (gradients, Zheng et al. 2024) tell the used paintings from the same painter's unused ones better than similarity? Decision rule fixed in advance: above 7 of 12 on 5 painters, each above 6 | 3b | `DL_15_dtrak` | pilot (5 painters): 6.34 of 12 [6.20, 6.47] for D-TRAK, against 6.56 for CSD and 6.18 for CLIP; rule not met, the 20 painters are not run | `dtrak_pilot_summary.csv` |
 | Membership test (the model itself) | Does the model denoise its own training paintings better than the painter's other paintings? Rule fixed in advance: main score above 8 of 12 | 3c | `DL_16_membership` (version 2) | main score (this model's loss alone): 6.08 of 12, chance; second score (other lot's model minus this model): 12 of 12 for all 20 painters; third score, added after the first run (base Stable Diffusion minus this model): 11.03 of 12 [10.70, 11.35], all 20 painters above 8 | `membership_summary.csv` |
+| Leave one out: presence against influence | Does a single painting of a lot of 12 influence the images? For Sisley and Rembrandt, 12 models each trained without one painting of lot A; influence of a painting on an image = rise of the image's denoising loss when the painting is removed; control: the images of the other painter, which it cannot have influenced. Rules fixed on 26 December, before the results | 3d (models and images), 3e (measure) | `DL_23_leave_one_out` v2, `DL_24_influence_loss` v1 | Q1 not met: the strongest painting stands out no more on its painter's images than on the other painter's (-0.039 [-0.161, 0.076]), so the comparisons with similarity, D-TRAK and presence (Q2 to Q4) are not read | `influence_loss_summary.csv` |
+
+## 4. A painting influential by construction
+
+Notebooks and scripts in `notebooks/4_influence_by_construction/`, tables in
+`results/tables/4_influence_by_construction/`. Since no painting has a measurable influence on its own in a lot of 12
+(3e), one is made influential: for Sisley and Rembrandt, one painting of lot A (Sisley `A_00`, Rembrandt `A_01`) is
+copied 4 more times in the lot (16 files), and the model is trained as before. Thresholds fixed on 27 December, before
+each run. 4b and 4c ran on Google Colab; their inputs and those of the two scripts are not published (see the
+[README](../README.md), Reproducing).
+
+| Experiment | Question | Notebook | Where it ran | Result | Table |
+| --- | --- | --- | --- | --- | --- |
+| Models, images and per-image measures | One painting copied 5 times in lot A, 3 training seeds per painter; 32 images per model (16 without a subject, 16 with the prompt of the painting's genre); for each image, similarity ranks of the copied painting, D-TRAK and the membership test | 4a | Kaggle, `DL_25_influence_by_construction` v1 | 6 models, 256 images; membership check: share of lot B among the 12 kept 0.00 (Rembrandt) and 0.08 (Sisley), copied painting kept | none (per-image file in `data/`) |
+| Does the loss see the painting? | The painting copied 5 times, measured as in 3e: the model with the copies and the 3d model without the painting, on the same 128 images (64 of the painter, made by two other models trained on the same lot; 64 of the other painter, as control). Rule 4b.1: D = mean loss rise on the painter's images minus on the other painter's, interval above 0 | 4b | Colab (GPU T4); the Kaggle run `DL_26_influence_control` was cancelled before it ran | met for both painters: Sisley 0.00078 [0.00068, 0.00088], Rembrandt 0.00093 [0.00078, 0.00108]; the loss rises for 98 % and 100 % of the painter's images. The loss sees an influence built by construction | `control_summary.csv` |
+| Similarity and presence among the painter's 24 | Rules 4.2 and 4.3 (thresholds in the header of 4a), read on the 32 images of the model with the copies, rule 4b.1 being met: do the five descriptors rank the painting first (4.2), and does presence help (4.3)? | `read_42_43.py` | local | 4.2 met (5 of 5 descriptors without a subject, 4 of 5 with the genre prompt); 4.3 not (0 of 5: the painting is already ranked about first among the 24) | `influence_by_construction_42_43.csv` |
+| Presence among the 240 impressionist paintings | Does presence help when the painting (Sisley `A_00`) is mixed with the 240 paintings of the 10 impressionists? Membership test of 3c (base model minus customised model) on the 240, 12 kept, then the similarity rank of the painting among them. Rule: the median rank drops by at least 1 for at least 3 of 5 descriptors, per prompt | 4c, `read_4c.py` | Colab (GPU T4), then local | met (4 of 5 without a subject, 3 of 5 with the genre prompt). Kept: 10 paintings of Sisley's lot A, including `A_00`, none of lot B, 2 of other painters | `presence_among_impressionists.csv`, `presence_among_impressionists_kept.csv` |
 
 ## Opening: influence inside the model
 
@@ -135,7 +153,7 @@ level of the works, and our models, lots and used / unused split are ours (`resu
 
 The floor (former 2e: where the 12 most similar among the 480 come from, and whether better resemblance removes the errors; its three tables) and the fame check with our subject prompts (former section 11 of 2c, `prior_knowledge_fame.csv`), both archived on 26 December because the report does not cite them. On 27 December, for the same reason: 1d and 1h
 (see Limits), level 0 of 1g (the used lot among the authors' million LAION images; added, never run), section 11 of 3d
-(influence seen in the features) and the "visible" ground truth of 3e. Everything from the first question (painter level, effect of training, fame, training length, confusion matrices, the mapper on unseen candidates), the attempts to improve on a single descriptor (texture and pairs of metrics,
+(influence seen in the features) and the "visible" ground truth of 3e. On 28 December: the first measure of influence of 4a (rule 4.1, each model measured on its own images; not met), replaced by 4b. Everything from the first question (painter level, effect of training, fame, training length, confusion matrices, the mapper on unseen candidates), the attempts to improve on a single descriptor (texture and pairs of metrics,
 `11_texture_and_pairs`; the mapper with the painter's other lot as wrong answers, `12_mapper_same_painter`; neither
 beat CSD alone), and the former `src/` and `tests/`, were moved out of the repository on 23 December, to
 `../archives_data-attribution-style/` (next to the repository, not published), with the same folder structure.
