@@ -1,0 +1,61 @@
+\section{Reproduction and evaluation on our data}
+\label{sec:reproduction}
+
+We first reproduce the paper's experiments on Artchive, progressively replacing the authors' implementation with our own. We then evaluate the method on a new dataset designed to make artistic style attribution more challenging.
+
+\subsection{Reproduction on Artchive}
+
+We start with the authors' 3,081 paintings and 20,400 generated images. Each of the 255 customised models generates four images per prompt, using ten ChatGPT prompts and ten object prompts. We extract CLIP, DINO and ViT features using the authors' implementation and evaluate retrieval with and without their learned affine transformations (the \emph{mapper}). Performance is measured using Recall@10 and mean Average Precision (mAP), which respectively measure the proportion of training paintings retrieved among the ten nearest candidates and account for their positions in the ranking.
+
+\begin{table}[!h]
+  \caption{Recall@10 / mAP, the paper's ChatGPT prompts. Artchive: the paper's values (appendix, Table~4) and ours
+  with the authors' code. Our data: our code, our 40 models, our 480 paintings as candidates. + mapper: the features
+  tuned by the authors on their training data. --: not computed.}
+  \label{tab:repro}
+  \small
+  \begin{tabular}{lccc}
+    \toprule
+     & \multicolumn{2}{c}{Artchive} & Our data \\
+    \cmidrule(lr){2-3}
+    Features & Paper & Reproduced & \\
+    \midrule
+    CLIP            & 0.234 / 0.198 & 0.237 / 0.202 & 0.167 / 0.188 \\
+    \quad + mapper  & 0.317 / 0.297 & 0.317 / 0.298 & 0.177 / 0.203 \\
+    DINO            & 0.211 / 0.181 & 0.211 / 0.181 & 0.196 / 0.214 \\
+    \quad + mapper  & 0.248 / 0.221 & 0.248 / 0.222 & 0.195 / 0.214 \\
+    ViT             & 0.238 / 0.210 & 0.240 / 0.211 & 0.159 / 0.175 \\
+    \quad + mapper  & 0.244 / 0.216 & 0.244 / 0.216 & 0.159 / 0.174 \\
+    SSCD            & 0.171 / 0.142 & --            & 0.178 / 0.185 \\
+    CSD             & --            & --            & 0.231 / 0.259 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+We obtain results very close to those reported in the paper (Table~\ref{tab:repro}), with differences below 0.004 for both metrics. We then reimplement feature extraction, the mapper, image ranking and metric computation. We retain the precomputed LAION features and mapper weights provided by the authors. On ten artists, we verify that our feature vectors have cosine similarities above 0.9999 with those produced by their code, and that retrieval scores differ by less than 0.001. We therefore use our implementation for subsequent experiments.
+
+We also fine-tune Stable Diffusion~1.4 ourselves on the same paintings for ten artists, using Custom Diffusion for 125 iterations without regularisation images. With the original prompts, we generate 800 images. Despite obtaining almost identical results on the authors' generated images, performance decreases on our generations: for CLIP with the mapper, average Recall@10 drops from 0.175 to 0.119. This may result from generation randomness and implementation details not specified in the paper.
+
+\subsection{Evaluation on our data}
+
+We select 20 painters from WikiArt: ten impressionists and ten artists from other styles, with half famous and half lesser-known painters in each group. For each artist, we randomly select 24 colour paintings, excluding drawings, prints and other non-painting works. The resulting 480 paintings are split into two lots of 12. Only 18 overlap with the paper's Artchive paintings. Our dataset thus differs from the original benchmark in three ways: it contains only paintings, includes artists with similar styles, and provides two lots per artist, one used for training and the other kept unused.
+
+For each artist, we train two Custom Diffusion models on Stable Diffusion~1.4, one per lot, giving 40 models in total. As in the original paper, we use new tokens to identify each artist rather than their names, and do not use regularisation images. Each model generates four images for each of the 20 original prompts, resulting in 3,200 images.
+
+We apply the original attribution method using CLIP, DINO, ViT and SSCD features, with our 480 paintings as candidates. We additionally evaluate CSD as a substitute for ALADIN, whose implementation is not publicly available. The best Recall@10 among the paper's features decreases from 0.317 on Artchive (CLIP with the mapper) to 0.196 on our data (DINO). CSD reaches 0.231, while the mapper no longer improves performance (Table~\ref{tab:repro}).
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{fig_levels.pdf}
+  \caption{Recall@10 divided by chance at the three levels (log scale), one colour per feature (the paper's ChatGPT prompts, no mapper).}
+  \label{fig:levels}
+\end{figure}
+
+To understand this decrease, we evaluate retrieval at three levels of difficulty, keeping the models and generated images fixed while changing only the candidates (Figure~\ref{fig:levels}). For the ten impressionist artists, we rank the 12 paintings used to train each model:
+\begin{enumerate}
+    \item Among paintings by the ten non-impressionist artists;
+    \item Among paintings by the nine other impressionists;
+    \item Among the 12 unused paintings by the same artist.
+\end{enumerate}
+We normalise Recall@10 by its expected value under random ranking to account for the different numbers of candidates. Performance progressively decreases across the three levels. At level~1, scores are comparable to those on Artchive (CLIP reaches 0.265 against 0.234). At level~2, they decrease by approximately a third, and at level~3 they approach chance. The mapper only improves performance at level~1, suggesting that it helps distinguish styles but not artists within the same style, or paintings actually used for training from unused ones.
+
+One caveat is that unused paintings may have appeared in Stable Diffusion's pretraining data and thus influenced generation independently of our fine-tuning. Our ground truth cannot account for this possibility. Nevertheless, these results suggest that the evaluated features primarily capture visual similarity rather than evidence of actual training-data use.

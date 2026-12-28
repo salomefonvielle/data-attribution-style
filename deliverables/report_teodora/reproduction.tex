@@ -1,0 +1,160 @@
+\section{Reproduction and reimplementation}
+\label{sec:reproduction}
+
+Since our main interest lies in artistic style attribution,
+we focus on reproducing the experiments conducted on Artchive.
+We first use the authors' code and data to reproduce their
+results. We then progressively replace their implementation
+with our own, starting with the attribution algorithm and
+finally recreating part of their test dataset. This allows
+us to identify at which stage differences in performance
+appear.
+
+\subsection{Reproduction using the authors' code}
+
+We use the 3,081 original paintings and 20,400 generated
+images provided by the authors. Each of the 255 customised
+models generates four images per prompt, with ten ChatGPT
+prompts and ten object prompts. We extract the features of
+these images using the authors' implementation of CLIP, DINO
+and ViT. We also download the precomputed features of the
+million LAION images and the weights of the affine
+transformations (referred to as the \emph{mapper}). We evaluate each encoder with and without the
+mapper trained on both objects and artistic styles.
+
+To evaluate the quality of the retrieval, the authors use
+two metrics. Recall@10 measures the proportion of training
+paintings retrieved among the ten most similar images.
+However, it gives the same importance to a painting ranked
+first and one ranked tenth. Average Precision (AP) also
+takes into account the position of each painting in the
+ranking. Given $n$ training paintings and their respective
+ranks $r_1<\cdots<r_n$, both metrics are computed as
+\[
+    \mathrm{Recall@10}=
+    \frac{1}{n}\sum_{i=1}^{n}\mathbf{1}_{\{r_i\leq 10\}},
+    \qquad
+    \mathrm{AP}=\frac{1}{n}\sum_{i=1}^{n}\frac{i}{r_i}.
+\]
+The term $i/r_i$ corresponds to the proportion of training
+paintings among the first $r_i$ retrieved images. Both
+metrics are averaged over the generated images, giving
+the mean Recall@10 and mean Average Precision (mAP).
+
+\begin{table}[t]
+\centering
+\caption{Comparison of our results with those reported
+by \citet{wang2023evaluating} in Table~4 of their appendix,
+on Artchive using ChatGPT prompts. Each entry corresponds
+to Recall@10 / mAP.}
+\label{tab:artchive-repro}
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{llcc}
+\toprule
+Encoder & Mapper & Original paper & Reproduction \\
+\midrule
+CLIP & No  & 0.234 / 0.198 & 0.237 / 0.202 \\
+     & Yes & 0.317 / 0.297 & 0.317 / 0.298 \\
+\midrule
+DINO & No  & 0.211 / 0.181 & 0.211 / 0.181 \\
+     & Yes & 0.248 / 0.221 & 0.248 / 0.222 \\
+\midrule
+ViT  & No  & 0.238 / 0.210 & 0.240 / 0.211 \\
+     & Yes & 0.244 / 0.216 & 0.244 / 0.216 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+As shown in Table~\ref{tab:artchive-repro}, we obtain
+results very close to those of the original paper, with
+an absolute difference of at most 0.004 across both metrics,
+including when using object prompts. We also observe that
+the mapper improves the performance of all three encoders,
+although the improvement varies considerably between models.
+For instance, Recall@10 increases from 0.237 to 0.317 for
+CLIP, while it only increases from 0.240 to 0.244 for ViT.
+Figure~\ref{fig:artchive-sisley} illustrates the effect of
+the mapper on the ranking of retrieved paintings.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/sisley_wang.pdf}
+\caption{Retrieval using CLIP before (top) and after
+(bottom) applying the mapper. Given the generated image on
+the left, the training painting by Alfred Sisley, outlined
+in red, moves from seventh to second position. Adapted from
+Figure~8 of \citet{wang2023evaluating}.}
+\label{fig:artchive-sisley}
+\end{figure}
+
+\subsection{Reimplementation of the attribution algorithm}
+
+Before conducting our own experiments, we reimplement the
+feature extraction, the affine transformations, the ranking
+of candidate images and the computation of both evaluation
+metrics. We retain the precomputed LAION features, as well
+as the mapper weights provided by the authors, since
+retraining the mapper would require approximately 2.76~TB
+of training data.
+
+To verify our implementation, we compare our results with
+those obtained using the authors' code on the same images.
+Since we also intend to recreate the corresponding
+generative models, we restrict the following experiments
+to ten artists, as recreating all 255 models would require
+over 60 GPU hours. We randomly select ten of the 40 artists
+for whom the authors used between 10 and 15 paintings,
+a number close to the 12 paintings used in our own
+experiments. This gives us 117 original paintings and
+800 generated images.
+
+We first compare the feature vectors obtained with both
+implementations. Their cosine similarity is above 0.9999
+for all three encoders. We then compare the retrieval
+results with and without the mapper. The absolute difference
+between the two implementations does not exceed 0.001 for
+either metric at the reported precision. We therefore use
+our implementation for the remaining experiments.
+
+\subsection{Reproduction of the generated dataset}
+
+We now investigate whether we obtain similar results when
+generating the images ourselves. For each of the ten selected
+artists, we fine-tune Stable Diffusion on the same paintings
+as the authors, using the official Custom Diffusion training
+script. Following the original paper, we train for 125
+iterations without regularisation images. Some implementation
+details are not specified in the article. We therefore choose
+Stable Diffusion~1.4 as our base model, with 50 denoising
+steps and a guidance scale of 6. Using the same 20 prompts
+as the authors, we generate 800 new images and repeat the
+previous evaluation.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/recall_artchive.pdf}
+\caption{Comparison of Recall@10 obtained on the authors'
+generated images and on our own, using CLIP with the mapper
+and ChatGPT prompts. Each point corresponds to the average
+over 40 generated images for a given artist.}
+\label{fig:artchive-regen}
+\end{figure}
+
+Interestingly, although we obtain almost identical results
+when using the same images, we observe a decrease in
+performance when generating the images ourselves. For
+instance, using CLIP with the mapper and ChatGPT prompts,
+the average Recall@10 over the ten artists decreases from
+0.175 to 0.119. As shown in Figure~\ref{fig:artchive-regen},
+this decrease is particularly pronounced for some artists,
+such as Remington, for whom Recall@10 drops from 0.248
+to 0.046. For others, such as Kiefer, we even observe a
+slight improvement.
+
+These differences may be explained by the randomness of
+the fine-tuning and generation processes, as well as by
+differences in the hyperparameters that were not specified
+in the original paper. Further experiments with different
+random seeds and generation parameters would be necessary
+to determine their respective contributions.

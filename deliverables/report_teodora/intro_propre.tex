@@ -1,0 +1,17 @@
+\begin{abstract}
+This report studies the framework proposed by Wang et al. to evaluate data attribution for text-to-image models. We reproduce part of their experiments and investigate whether similarity-based methods can distinguish paintings used to fine-tune a model from other works by the same artist. Our results show that these methods primarily capture artistic style and subject rather than actual training-data influence. We further show that the benchmark's ground truth, based on training-data presence, does not necessarily reflect individual painting influence. Finally, we investigate alternative approaches based on the generative model's internal information and show how combining membership inference with visual similarity can improve attribution.
+\end{abstract}
+
+\keywords{data attribution, diffusion models, image retrieval, artistic style}
+\maketitle
+
+\section{Introduction}
+
+Text-to-image models such as Stable Diffusion can generate high-quality images from textual descriptions. However, they are trained on datasets containing billions of images, often including copyrighted works. Identifying which training images influenced a generated image, a problem known as \emph{data attribution}, is therefore important for understanding and potentially remunerating artists.
+
+Evaluating attribution methods is particularly difficult: even with access to the training dataset, there is no direct way to determine which images influenced a particular generation. Wang et al.~\cite{wang2023evaluating} address this issue by proposing a benchmark based on Custom Diffusion~\cite{kumari2023multi}. They fine-tune pretrained models on known sets of images representing objects or artistic styles, then attempt to retrieve these images among approximately one million candidates. Generated and training images are compared using neural network features, including CLIP~\cite{radford2021learning}. Their results are encouraging, although performance is considerably lower for artistic styles than for objects.
+
+However, visual similarity does not necessarily imply training influence. Two paintings by Monet may share colours, textures and subjects, even if only one was used for fine-tuning. A generated image may therefore resemble an unused painting more closely than a training image. The original benchmark, which compares training paintings against randomly selected web images, does not fully test this difficulty.
+
+In this report, we reproduce part of the original experiments and introduce a more challenging evaluation using paintings by the same artists that were not used for training. We investigate what drives similarity-based attribution scores, whether the benchmark's ground truth reflects actual influence, and whether information from the generative model can improve attribution.
+

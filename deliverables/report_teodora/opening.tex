@@ -29,15 +29,15 @@ their advantages and limitations.
 \section{Introduction}
 
 With the recent development of text-to-image generative models, such
-as Stable Diffusion, it has become possible to generate high-quality
+as Midjourney and Stable Diffusion, it has become possible to generate high-quality
 images from simple textual descriptions. These models are trained on
 very large datasets containing up to billions of images, including
 photographs, illustrations and works of art. However, little is known
 about the individual contribution of these images to the generation
 of new ones. Being able to identify which training images influenced
-the generation of a given image is of particular interest for
+the generation of a given image (data attribution) is of particular interest for
 copyright reasons, as well as for the recognition and remuneration
-of artists. This problem is referred to as \emph{data attribution}.
+of artists.
 
 One of the main difficulties when developing data attribution methods
 is evaluating their performance. Indeed, even if we had access to the
@@ -47,7 +47,7 @@ a particular image. Consequently, it is difficult to build a dataset
 with a reliable ground truth on which different attribution methods
 can be evaluated and compared.
 
-Wang et al.~\cite{wang2023evaluating} aim to address this issue by
+Wang et al.~\cite{wang2023evaluating} contribute to solving this issue by
 introducing a framework for evaluating data attribution methods on
 text-to-image models. More precisely, they use Custom
 Diffusion~\cite{kumari2023multi} to fine-tune a pretrained model on
@@ -56,8 +56,7 @@ style. This allows them to artificially increase the influence of
 a known set of images on the generative model. They then generate
 new images using the fine-tuned model and try to retrieve the images
 used for fine-tuning among approximately one million other images.
-To do so, they rely on the similarity between the representations
-of the generated and training images in different feature spaces.
+To do so, they encode generated and training images in different feature spaces and compute their similarity.
 The authors obtain encouraging results, although the performance
 of their method is significantly lower for artistic styles than
 for objects.
@@ -73,7 +72,7 @@ as several works by the same artist often share similar colours,
 textures and subjects. In the original paper, the images used for
 fine-tuning are retrieved among randomly selected web images.
 It is therefore difficult to determine to what extent the performance
-of the method relies on its ability to recognise the artistic style
+of the method relies on its ability to recognize the artistic style
 of a painter, and how well it can identify the individual paintings
 used during fine-tuning.
 
@@ -90,65 +89,65 @@ Finally, we investigate whether having access to the internal
 parameters of the generative model allows us to better identify
 the images used during fine-tuning.
 
-
 \section{Background and Related Work}
 
 In this section, we give a little more detail about existing
 approaches to data attribution and other closely related problems.
-We group them into different categories according to their main
-objectives.
 
-\paragraph{Model attribution and membership inference.}
-A first problem related to data attribution is model attribution,
-which consists in identifying the generative model responsible
-for the generation of a given image. Once the model is known,
-another question is whether a particular image was part of its
-training dataset. This problem is referred to as membership
-inference and has been studied for both classification and
-generative models. For instance, Duan et al.~\cite{duan2023diffusion}
-investigate whether diffusion models behave differently when
-presented with images seen during training. This is particularly
-interesting for our experiments, as we also try to distinguish
-paintings used during fine-tuning from previously unseen paintings
-by the same artist.
+The development of image generation models raises several
+questions regarding the origin of AI-generated images and the
+use of existing works during training. For instance, identifying
+which model generated a given image can help trace the origin
+of misleading content. This problem is referred to as model
+attribution. Similarly, an artist may want to know whether
+their paintings were used to train a generative model without
+their consent. This problem, known as membership inference,
+has been studied by \citet{duan2023diffusion}, who exploit
+differences in the ability of diffusion models to denoise
+images seen and unseen during training.
 
-\paragraph{Influence estimation.}
-Several methods have been developed to estimate the contribution
-of individual training examples to the predictions of a model.
-For instance, influence functions allow us to approximate how
-the prediction of a model would change if we gave more or less
-importance to a particular training example during training.
-Another approach consists in training several models on different
-subsets of the training dataset and comparing their predictions.
-However, repeatedly training large generative models is
-computationally very expensive. This partly motivates the approach
-of Wang et al.~\cite{wang2023evaluating}, who use fine-tuning to
-increase the influence of a known set of images. We also take
-inspiration from these approaches by fine-tuning different models
-on different subsets of paintings by the same artist.
+One way to perform membership inference is to study how a
+model's predictions differ between images seen and unseen
+during training. For instance, a diffusion model may predict
+the noise added to a training image more accurately than that
+added to an unseen image. A similar idea can be applied to
+data attribution by investigating how the predictions of a
+model change when a particular image is added to or removed
+from its training dataset. This allows us to study the
+contribution of individual training images to a given output,
+which is particularly relevant when considering the
+remuneration of artists.
 
-\paragraph{Image replication detection.}
-Generative models can sometimes memorise and reproduce images
-from their training dataset, as shown by
-Carlini et al.~\cite{carlini2023extracting}. Several methods
-therefore aim to detect copies of existing images, even when
-these have undergone some transformations. Such methods are
-particularly useful when a generated image closely resembles
-one of the training images. However, in the case of artistic
-styles, a model may learn to reproduce the colours, textures
-or brushstrokes of an artist without reproducing any particular
-painting, making attribution more difficult.
+One way to estimate this contribution is to train several
+models on different subsets of the training dataset and
+compare their predictions. Other methods, such as influence
+functions, approximate how these predictions would change
+if more or less importance was given to a particular training
+example. However, both approaches remain computationally
+expensive, especially for generative models trained on
+billions of images. Taking inspiration from these methods,
+\citet{wang2023evaluating} propose to artificially increase
+the influence of a known set of images through fine-tuning.
+This allows them to create a dataset on which attribution
+methods can be evaluated at a much lower computational cost.
 
-\paragraph{Image representation learning.}
-In order to compare two images, several approaches rely on
-neural networks to extract relevant features from them. For
-instance, CLIP~\cite{radford2021learning} learns to associate
-images with their textual descriptions, allowing it to recognise
-similar concepts across different images. These representations
-can then be used to measure the similarity between a generated
-image and images from the training dataset. However, depending
-on how these networks were trained, they may give more importance
-to certain characteristics of an image than others. In our case,
-we are particularly interested in understanding whether these
-representations capture similarities in artistic style or in
-the subject represented, and how this affects data attribution.
+Once such a dataset is available, a first approach to data
+attribution consists in looking for copies of training images.
+Indeed, generative models sometimes memorise and reproduce
+images from their training dataset, as shown by
+\citet{carlini2023extracting}. This problem is referred to as
+image replication detection. However, a training image can
+influence the generation of a new image without being directly
+reproduced.
+
+A more general approach consists in comparing the visual
+characteristics of generated and training images. Neural
+networks such as CLIP~\citep{radford2021learning} can be
+used to extract image features and measure their similarity.
+However, these networks were originally trained for other
+tasks and are therefore not necessarily well suited for data
+attribution. \citet{wang2023evaluating} investigate how well
+different image representations perform on this task and
+propose to improve them through contrastive learning. In our
+experiments, we further investigate the limitations of this
+approach when several images share the same artistic style.
