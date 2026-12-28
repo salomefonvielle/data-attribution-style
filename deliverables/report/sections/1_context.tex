@@ -1,19 +1,29 @@
-\section{Context}
-\note{About 1 page.} \src{docs/experiments.md (Problem), docs/\allowbreak notes/\allowbreak paper\_checked\_2026-12-21.md}
+\section{Introduction}\label{sec:context}
+% Text by Téodora (her draft of 28 December 2026), shortened; related work added on 28 December.
 
-\paragraph{The problem.}
-\note{Why it matters: knowing which works were used to train a model (copyright, remuneration of artists).}
+Text-to-image models such as Stable Diffusion can generate high-quality images from textual descriptions. However,
+they are trained on datasets containing billions of images, often including copyrighted works. Identifying which
+training images influenced a generated image, a problem known as data attribution, therefore matters for both
+intellectual property and explainability.
 
-\paragraph{The paper.}
-\note{Wang et al.~\cite{wang2023evaluating}: customized models (Custom Diffusion~\cite{kumari2023multi}) as ground
-truth, attribution by similarity of features (CLIP~\cite{radford2021learning}, DINO~\cite{caron2021emerging}, ViT) with a
-learned mapper; benchmark AbC, retrieval among about one million LAION images.}
+Evaluating attribution methods is particularly difficult: even with access to the training dataset, there is no
+direct way to determine which images influenced a particular generation. Wang et al.~\cite{wang2023evaluating}
+address this issue with a benchmark built by customising models on known images (Section~\ref{sec:method}). Their
+results are encouraging, although performance is considerably lower for artistic styles than for objects.
 
-\paragraph{Related work.}
-\note{Wang et al.\ 2024~\cite{wang2024unlearning} (unlearning, still evaluated on AbC). Dai and
-Gifford~\cite{dai2024ablation}: visual attribution and counterfactual attribution differ; say clearly that this
-distinction is theirs, ours is the within-painter test and the diagnosis. Influence methods: TRAK~\cite{park2023trak},
-D-TRAK~\cite{zheng2024intriguing}. Membership inference on diffusion models~\cite{duan2023diffusion,carlini2023extracting}.}
+However, visual similarity does not necessarily imply training influence. Two paintings by Monet may share colours,
+textures and subjects, even if only one was used for fine-tuning. A generated image may therefore resemble an unused
+painting more closely than a training image. The original benchmark, which compares training paintings against
+randomly selected web images, does not fully test this difficulty.
 
-\paragraph{Our question.}
-\note{Do these metrics measure that a work was used, or only that it resembles the generated image?}
+In this report, we reproduce part of the original experiments and introduce a more challenging evaluation using
+paintings by the same artists that were not used for training.
+
+\emph{Related work.} The same authors later attribute by unlearning the generated image~\cite{wang2024unlearning},
+still evaluated on their benchmark. Influence methods, from influence functions~\cite{koh2017understanding} to
+TRAK~\cite{park2023trak} and its adaptation to diffusion models, D-TRAK~\cite{zheng2024intriguing}, relate a
+training image to the model's loss rather than to visual resemblance; we measure influence through this loss. Dai and
+Gifford~\cite{dai2024ablation} argue that visual attribution and counterfactual attribution, by removing data,
+differ; our test within each painter builds on this distinction.
+Membership inference asks whether an image was in the training set, diffusion models
+included~\cite{duan2023diffusion,carlini2023extracting}.

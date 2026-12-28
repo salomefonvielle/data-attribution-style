@@ -27,6 +27,27 @@ Referred to in Section~\ref{sec:ourdata}.
 
 \src{notebooks/1\_\allowbreak evaluation\_\allowbreak on\_\allowbreak our\_\allowbreak data/data\_\allowbreak prep/1e\_\allowbreak train\_\allowbreak models.ipynb; notebooks/1\_\allowbreak evaluation\_\allowbreak on\_\allowbreak our\_\allowbreak data/data\_\allowbreak prep/1f\_\allowbreak paper\_\allowbreak prompts.ipynb}
 
+\emph{Selection of the paintings.} For each painter we draw 60 works at random and keep, in that order, the first 24
+colour paintings, after excluding by hand the drawings, prints, decorative projects and unlabelled nudes that a colour
+rule alone lets through. The paintings are cropped to $512\times512$; the first 12 form lot~A, the next 12 lot~B. The
+overlap with Artchive (18 of 480 paintings) is measured with SSCD. As in the paper, the painter is named by a new
+token rather than by their name, so that the model carries what it learns from its lot rather than what Stable
+Diffusion knew of the painter.
+
+\emph{A comparison that mixes several changes.} Between Artchive and our data, our training is twice as long, which
+could only help the metrics; in fact it changes almost nothing (on three painters, 125, 250 and 1{,}000 steps give
+almost the same scores among the painter's 24 paintings). The candidates change too, in two opposite ways. There are
+far fewer of them (480 paintings against a million LAION images), which should help the metrics. But all of them are
+paintings, many by painters of the same style, which should hurt them. In this respect, the paper's benchmark is a
+simplified case: the used paintings are ranked among a million web images that were not chosen to resemble the
+painter's works. A metric that only recognises the painter's style and subjects, as a viewer would, therefore
+already scores well there. Fewer candidates also raise the score of a random ranking, hence the division by chance
+in Figure~\ref{fig:levels}.
+
+\emph{Caveat.} The unused paintings ranked first may still have influenced the images, not through our
+customisation but through the pretraining of Stable Diffusion, which may have seen them on the web; the ground truth
+cannot tell (Section~\ref{sec:presence}), and we do not test it, since it would require retraining Stable Diffusion.
+
 \emph{Training.} The Custom Diffusion script of the \texttt{diffusers} library, on Stable Diffusion~1.4: only the
 key and value projections of cross-attention are trained, with a new token $\langle$new1$\rangle$ initialised from
 ``art''. Prompt ``a picture in the style of $\langle$new1$\rangle$ art'', 512~px, batch of 1 with 8 accumulation steps,
@@ -43,10 +64,25 @@ Referred to in Section~\ref{sec:ourprompts}. One per WikiArt genre: ``a landscap
 ``a painting of several people in an everyday scene'', ``a religious painting with saints''.
 \src{notebooks/2\_\allowbreak understanding/a\_\allowbreak data\_\allowbreak prep/2a\_\allowbreak generate\_\allowbreak our\_\allowbreak prompts.ipynb}
 
+\emph{Why our own prompts.} To control the subject, we cannot use the paper's prompts: they ask for things many of our
+painters paint (the sun, a tree, a river), without telling which painter paints which. Each of our prompts is
+followed by the style token; the WikiArt genre labels tell which of a painter's paintings show the subject.
+
+\emph{Averaging the comparisons.} We compute the probability of Section~\ref{sec:ourprompts} for each image that has
+paintings in both groups (484 of the 960: a painter's unused lot does not always show the subject), then average it
+so that each painter and each prompt weigh the same: first over the images of one painter with one prompt, then over
+the prompts, then over the 20 painters. This gives one score per comparison and feature (Figure~\ref{fig:crossed}),
+with a 95\% interval from 2{,}000 random redraws of painters and prompts.
+
 \section{Removing one painting: details}\label{sec:app-loo}
 \src{notebooks/\allowbreak 3\_\allowbreak beyond\_\allowbreak similarity/\allowbreak 3e\_\allowbreak influence\_\allowbreak loss.ipynb, \allowbreak read\_\allowbreak 3f.py; results/\allowbreak tables/\allowbreak 3\_\allowbreak beyond\_\allowbreak similarity/\allowbreak influence\_\allowbreak loss\_\allowbreak summary.csv, \allowbreak absolute\_\allowbreak influence\_\allowbreak summary.csv; results/\allowbreak tables/\allowbreak 4\_\allowbreak influence\_\allowbreak by\_\allowbreak construction/\allowbreak control\_\allowbreak summary.csv}
 
 Referred to in Sections~\ref{sec:presence} and~\ref{sec:construct}.
+
+\emph{The 40 images.} 16 are generated with the training prompt alone (``a picture in the style of
+$\langle$new1$\rangle$ art''), without a subject: the model is then free to reproduce its paintings, so the influence
+of a single painting, if there is one, has the best chance to show; 24 with our 6 subject prompts
+(Section~\ref{sec:ourprompts}).
 
 \emph{The model trained on all 12 paintings.} Each painter has three such models (training seeds 0, 1 and 2). The
 seed-0 model generated the 40 images, and a model has a lower loss on its own images: the effect of a removal is
@@ -58,10 +94,28 @@ removals raise the loss much more than the other 11? Its score, the largest of t
 is 1.78 on the painter's images and 1.82 on the control images (difference $-0.04$ [$-0.16$, $0.08$]): no painting
 stands out.
 
-\emph{The painting copied 5 times.} Removing it raises the loss more on the painter's images than on the control
+\emph{The painting copied 5 times.} It is trained with the same script (250 steps). The 64 images of the painter
+are generated by two other models trained on the same lot with other seeds, the 64 control images by the other
+painter's models. We report the share of images whose loss rises when the painting is removed and how much more it
+rises on the painter's images than on the control images. Removing it raises the loss more on the painter's images than on the control
 images, by $0.00078$ [$0.00068$, $0.00088$] for Sisley and $0.00093$ [$0.00078$, $0.00108$] for Rembrandt: both
 intervals are above 0, which is the rule fixed in advance. A painting of the original lots, at most $0.00002$ on
 average (Section~\ref{sec:presence}), has at most about 2\% of this influence.
+
+\emph{Illustration.} For illustration only, Figure~\ref{fig:twins} shows one image, chosen after the run: with the painting copied 5
+times, the Rembrandt model draws a young woman, as in the painting; without it, with the same prompt and the same
+seed, it draws a bearded man. The models trained on the copies with two other seeds also draw the young woman. The
+pair is not an exception: over the 32 pairs of twin images of this model (same prompt, same seed), the image with the
+painting is the closer to it in 91 to 100\% of pairs, depending on the feature (Sisley: 53 to 94\%; check added after
+the run).
+
+\begin{figure}[h]
+  \fig{fig_twins.pdf}{a Rembrandt painting, the image generated with it copied 5 times in training, and the image generated without it}
+  \caption{Illustration (image chosen after the run). Left: Rembrandt's painting copied 5 times. Middle and right:
+  the same prompt (``a portrait painting of a person in the style of $\langle$new1$\rangle$ art'') and the same seed, with the
+  painting in training and without it.}
+  \label{fig:twins}
+\end{figure}
 
 \section{Similarity and presence: details}\label{sec:app-leads}\label{sec:app-painters}
 \src{results/tables/3\_\allowbreak beyond\_\allowbreak similarity/no\_\allowbreak subject\_\allowbreak per\_\allowbreak painter.csv}

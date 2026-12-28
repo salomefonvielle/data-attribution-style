@@ -23,7 +23,8 @@
 
 \begin{document}
 
-\title{When Influence Goes Beyond Similarity}
+\title[Influence, Presence, Similarity]{Influence, Presence, Similarity: What Data Attribution for Text-to-Image Models Seeks, Assumes and Measures}
+\subtitle{A Critical Reproduction of Wang et al., ICCV 2023}
 
 \author{Salom\'e Fonvielle}
 \affiliation{\institution{MVA, ENS Paris-Saclay}\country{France}}
@@ -31,13 +32,34 @@
 \affiliation{\institution{MVA, ENS Paris-Saclay}\country{France}}
 
 \begin{abstract}
-\note{To write last, about 150 words: question, what we reproduce, the within-painter test, the findings,
-the conclusion.}
+% Rewritten on 28 December 2026 (Salomé). Téodora's draft of the same day is kept below, commented out.
+Data attribution seeks the training images that influenced a generated image: in the standard sense, those whose
+removal from training significantly raises the model's loss on it. Wang et al.\ fine-tune a model on a few images,
+taken as the influential ones, to evaluate attribution methods based on similarity metrics. We test whether a high
+score on this benchmark shows that their methods actually measure influence. After reproducing their results, we
+apply their methods to a stricter dataset: 480 paintings, half of them impressionist, with two models per painter,
+each trained on one half of the painter's paintings and never on the other. The scores collapse, down to near chance
+among paintings by the same painter. We show why. The attribution metrics follow perceptual similarity (style and
+subject), which differs from influence. Moreover, the training paintings, taken one by one, are not necessarily
+influential. A good score is therefore not even evidence of a good attribution method. We then build a ground truth
+in which one of the 12 paintings is made influential. There, similarity alone finds this painting among the painter's
+own paintings, and combined with a membership test, among 240 paintings of the same style.
+% --- Téodora's draft (28 December 2026) ---
+% This report studies the framework proposed by Wang et al.\ to evaluate data attribution for text-to-image models. We
+% reproduce part of their experiments and investigate whether similarity-based methods can distinguish paintings used
+% to fine-tune a model from other works by the same artist. Our results show that these methods primarily capture
+% artistic style and subject rather than actual training-data influence. We further show that the benchmark's ground
+% truth, based on training-data presence, does not necessarily reflect individual painting influence. Finally, we
+% investigate alternative approaches based on the generative model's internal information and show how combining
+% membership inference with visual similarity can improve attribution.
 \end{abstract}
+
+\keywords{data attribution, diffusion models, image retrieval, artistic style}
 
 \maketitle
 
 \input{sections/1_context}
+\input{sections/1b_method}
 \input{sections/2_reimplementation}
 \input{sections/3_critique_new}
 \input{sections/4_leads}
@@ -54,6 +76,7 @@ data-attribution-customized-text-to-image.
 
 \clearpage
 \appendix
+\input{sections/app_method}
 \input{sections/appendix}
 
 \end{document}

@@ -1,10 +1,29 @@
 \section{Reproduction and evaluation on our data}\label{sec:reimpl}
-\note{About 1 page.}
+We first reproduce the paper's experiments on Artchive, progressively replacing the authors' implementation with our
+own. We then evaluate the method on a new dataset designed to make artistic style attribution more challenging.
 
 \subsection{On the paper's data}\label{sec:paperdata}
-\note{Téodora: section 2.1 to write (reproduction with the authors' code; reimplementation on 10 Artchive
-artists; define the mapper, which 2.2.3 and Section~\ref{sec:critique} use). Previous draft:
-sections/2\_1\_draft\_for\_teodora.tex. Table~\ref{tab:repro} stays: 2.2.3 uses its last column.}
+% Text by Téodora (her draft of 28 December 2026).
+We start with the authors' 3{,}081 paintings and 20{,}400 generated images. Each of the 255 customised models
+generates four images per prompt, using ten ChatGPT prompts and ten object prompts. We extract CLIP, DINO and ViT
+features using the authors' implementation and evaluate retrieval with and without their learned affine
+transformations (the mapper). Performance is measured using Recall@10 and mean Average Precision (mAP), which
+respectively measure the proportion of training paintings retrieved among the ten nearest candidates and account for
+their positions in the ranking.
+
+We obtain results very close to those reported in the paper (Table~\ref{tab:repro}), with differences of at most
+0.004 for both metrics. We then reimplement feature extraction, the mapper, image ranking and metric computation. We
+retain the precomputed LAION features and mapper weights provided by the authors. On ten artists, we verify that our
+feature vectors have cosine similarities above 0.9999 with those produced by their code, and that retrieval scores
+differ by at most 0.001. We therefore use our implementation for subsequent experiments.
+
+We also fine-tune Stable Diffusion~1.4 ourselves on the same paintings for ten artists, using Custom Diffusion for 125
+iterations without regularisation images. With the original prompts, we generate 800 images. Despite obtaining almost
+identical results on the authors' generated images, performance decreases on our generations: for CLIP with the
+mapper, average Recall@10 drops from 0.175 to 0.119. This may result from generation randomness and implementation
+details not specified in the paper.
+
+\src{notebooks/\allowbreak 0\_\allowbreak reimplementation (0c: authors' code; 0d, 0e: ours), \allowbreak results/\allowbreak tables/\allowbreak 0\_\allowbreak reimplementation/\allowbreak table\_\allowbreak artchive.csv, \allowbreak our\_\allowbreak features\_\allowbreak vs\_\allowbreak theirs.csv, \allowbreak regenerated\_\allowbreak vs\_\allowbreak theirs.csv}
 
 \begin{table}[!h]
   \caption{Recall@10 / mAP, the paper's ChatGPT prompts. Artchive: the paper's values (appendix, Table~4) and ours
@@ -30,70 +49,37 @@ sections/2\_1\_draft\_for\_teodora.tex. Table~\ref{tab:repro} stays: 2.2.3 uses 
   \end{tabular}
 \end{table}
 
-\subsection{On our data}\label{sec:ourdata}
-\subsubsec{Construction}
-The 20 painters come from
-WikiArt: 10 impressionists and 10 from other styles, half famous and half lesser known in each group. For each painter
-we draw 60 works at random and keep, in that order, the first 24 colour paintings, after excluding by hand the drawings,
-prints, decorative projects and unlabelled nudes that a colour rule alone lets through. The paintings are cropped to
-$512\times512$; the first 12 form lot~A, the next 12 lot~B.
+\subsection{On our data}\label{sec:ourdata}\label{sec:models}
+\src{notebooks/\allowbreak 1\_\allowbreak evaluation\_\allowbreak on\_\allowbreak our\_\allowbreak data/\allowbreak data\_\allowbreak prep/\allowbreak 1a, 1b, 1c, 1e, 1f; results/\allowbreak tables/\allowbreak limits/\allowbreak overlap\_\allowbreak with\_\allowbreak artchive.csv}
+\emph{Data and models.} The 20 painters come from WikiArt: 10 impressionists and 10 from other styles, half famous
+and half lesser known in each group. For each painter we keep 24 colour paintings drawn at random; the first 12 form
+lot~A, the next 12 lot~B (selection: Appendix~\ref{sec:app-training}). Only 18 of our 480 paintings (about 4\%) are
+among the paper's Artchive works: our data are new at the level of the works. For each painter we train two Custom
+Diffusion models on Stable Diffusion~1.4, one per lot, 40 models in all, with the paper's new token and no
+regularization images; each generates 4 images for each of the paper's 20 test prompts (3{,}200 images; all settings:
+Table~\ref{tab:settings}).
 
-\emph{Different works.} Only 18 of our 480 paintings (about 4\%) are among the paper's Artchive works (compared
-with SSCD): our data are new at the level of the works.
-
-\emph{A different construction.} Our test set differs from the paper's in three ways (all settings
-compared: Table~\ref{tab:settings}, Appendix~\ref{sec:app-training}): (1)~\textbf{only paintings},
+\emph{A different construction.} Our test set differs from the paper's in three ways: (1)~\textbf{only paintings},
 so the medium gives nothing away; (2)~\textbf{close styles}, since half the painters are impressionists; (3)~\textbf{two
 lots per painter}, drawn at random from the same 24 paintings: one trains a model, the other does not, so nothing
-visible tells them apart. This forces the metrics to tell apart works that look alike: Section~\ref{sec:levels} ranks
-the used paintings among our paintings at three levels of difficulty, one per point above.
+visible tells them apart.
 
-\src{notebooks/\allowbreak 1\_\allowbreak evaluation\_\allowbreak on\_\allowbreak our\_\allowbreak data/\allowbreak data\_\allowbreak prep/\allowbreak 1a\_\allowbreak collect\_\allowbreak paintings.ipynb, 1b\_\allowbreak select\_\allowbreak paintings.ipynb, 1c\_\allowbreak overlap\_\allowbreak with\_\allowbreak artchive.ipynb; results/\allowbreak tables/\allowbreak limits/\allowbreak overlap\_\allowbreak with\_\allowbreak artchive.csv}
+\src{notebooks/\allowbreak 1\_\allowbreak evaluation\_\allowbreak on\_\allowbreak our\_\allowbreak data/\allowbreak 1g\_\allowbreak paper\_\allowbreak method\_\allowbreak on\_\allowbreak our\_\allowbreak data.ipynb, \allowbreak results/\allowbreak tables/\allowbreak 1\_\allowbreak evaluation\_\allowbreak on\_\allowbreak our\_\allowbreak data/\allowbreak paper\_\allowbreak method\_\allowbreak on\_\allowbreak our\_\allowbreak data.csv, \allowbreak paper\_\allowbreak method\_\allowbreak levels.csv, \allowbreak 2\_\allowbreak understanding/\allowbreak b\_\allowbreak similarity/\allowbreak 2c (section 8)}
+\emph{The method unchanged.} We apply the paper's method as it is: its test prompts, its features (CLIP, DINO, ViT,
+SSCD), its measures (the 12 paintings used by the model being the positives), and our 480 paintings as candidates.
+We add CSD~\cite{somepalli2024measuring}, trained to find the style of training images in generated ones: it replaces
+ALADIN, whose code is not public. The best Recall@10 of the paper's features falls from 0.317 on Artchive (CLIP with
+the mapper) to 0.196 here (DINO); CSD does a little better (0.231). The mapper no longer helps here
+(Table~\ref{tab:repro}).
 
-\subsubsec{Models and generated images}\label{sec:models}
-\emph{Training.} For each painter we train two Custom Diffusion models~\cite{kumari2023multi} on Stable
-Diffusion~1.4, model~A on lot~A and model~B on lot~B, 40 models in all. As in the paper, the painter is named by a new token (``a picture in the style of
-$\langle$new1$\rangle$ art'') rather than by their name, so that the model carries what it learns from its lot rather
-than what Stable Diffusion knew of the painter, and no regularization images are used (Appendix~\ref{sec:app-training}).
-
-\emph{Generated images.} Each model then generates 4 images for each of the paper's 20 test prompts (10 written by
-ChatGPT, 10 objects), followed by the style token: 3{,}200 images.
-
-\src{notebooks/\allowbreak 1\_\allowbreak evaluation\_\allowbreak on\_\allowbreak our\_\allowbreak data/\allowbreak data\_\allowbreak prep/\allowbreak 1e\_\allowbreak train\_\allowbreak models.ipynb, 1f\_\allowbreak paper\_\allowbreak prompts.ipynb}
-
-\subsubsec{Attribution}
-\emph{The method unchanged.} The paper's method turns each image into a vector with a network (the feature), then
-ranks the candidates by the similarity of their vector to that of the generated image: the top ones are designated as
-the paintings that were used. We apply it as it is: the paper's test prompts, its features (CLIP, DINO, ViT and
-SSCD~\cite{pizzi2022self}), its measures (Recall@10 and mAP, the 12 paintings used by the model being the positives),
-and our 480 paintings as candidates. We add CSD~\cite{somepalli2024measuring}, trained to find the style of training
-images in generated ones: it replaces ALADIN, the paper's style descriptor, whose code is not public. All vectors are
-computed with our code, checked against the authors' for CLIP, DINO and ViT (Section~\ref{sec:paperdata}). With the 40 models and the 480
-paintings as candidates, the best Recall@10 of the paper's features falls from 0.317 on Artchive (CLIP with the
-mapper) to 0.196 here (DINO). CSD does a little better (0.231), but the paper did not test it, and it still falls well short
-of the paper's best score. The mapper no longer
-helps here (Table~\ref{tab:repro}).
-
-\label{sec:levels}\emph{A comparison that mixes several changes.} Between Artchive and our data, our training is twice as long, which
-could only help the metrics; in fact it changes almost nothing (on three painters, 125, 250 and 1{,}000 steps give
-almost the same scores among the painter's 24 paintings). The candidates change too, in two opposite ways. There are far fewer of them (480 paintings against a million LAION images), which should help the metrics.
-But all of them are paintings, many by painters of the same style, which should hurt them. In this respect, the
-paper's benchmark is a simplified case: the used paintings are ranked among a million web images that were not chosen
-to resemble the painter's works. A metric that only recognises the painter's style and subjects, as a viewer would,
-therefore already scores well there. The three
-levels below isolate it: they keep the same models and the same images, and change only the candidates.
-
-\emph{Three levels of difficulty.} At each level, the other candidates are closer to the used paintings (Figure~\ref{fig:levels}). For an image of
-Monet's model~A, the 12 paintings of lot~A are ranked:
-\begin{enumerate}
-  \item among the paintings of our 10 painters who are not impressionists (Rembrandt, Hokusai\ldots): nothing
-  looks like Monet, as in the paper;
-  \item among those of the 9 other impressionists (Renoir, Sisley\ldots): same style, other painters;
-  \item among Monet's lot~B: same painter, but these 12 paintings were not used, so only use separates them.
-\end{enumerate}
-We do this for the models of the 10 impressionists, the only group
-of our painters who share a style. Fewer candidates should make the task easier, but they also raise the score
-of a random ranking: we therefore divide each score by the chance score of its level (Figure~\ref{fig:levels}).
+\label{sec:levels}\emph{Three levels of difficulty.} Between Artchive and our data the candidates change in two
+opposite ways: far fewer (480 against a million), but all paintings, many in the same style (other changes:
+Appendix~\ref{sec:app-training}). The three levels keep the same models and images and change only the candidates,
+each closer to the used paintings (Figure~\ref{fig:levels}). For an image of Monet's model~A, the 12 paintings of
+lot~A are ranked: (1)~among the paintings of our 10 painters who are not impressionists: nothing looks like Monet, as
+in the paper; (2)~among those of the 9 other impressionists: same style, other painters; (3)~among Monet's lot~B:
+same painter, but these 12 paintings were not used, so only use separates them. We do this for the 10
+impressionists, and divide each score by the chance score of its level.
 
 \begin{figure}[t]
   \fig{fig_levels.pdf}{Recall@10 divided by chance at the three levels}
@@ -106,13 +92,5 @@ Artchive (CLIP 0.265 against 0.234): the drop seen with our 480 paintings theref
 from our models nor from our images, but from the candidates that resemble the used paintings. At level~2, with almost as many candidates,
 they lose about a third (SSCD: 14\%). At level~3 they are almost at chance. The authors' mapper helps only
 at level~1 (CLIP 0.265 to 0.332): it tells styles apart, not painters of the same style, nor used paintings from
-unused ones.
-
-\emph{Caveat.} The unused paintings ranked first may still have influenced the images, not through our
-customisation but through the pretraining of Stable Diffusion, which may have seen them on the web; the ground truth
-cannot tell (Section~\ref{sec:presence}), and we do not test it, since it would require retraining Stable Diffusion.
-Our hypothesis: the metrics measure a visual similarity that goes no further than what the eye sees
-(Section~\ref{sec:critique}).
-
-\src{notebooks/\allowbreak 1\_\allowbreak evaluation\_\allowbreak on\_\allowbreak our\_\allowbreak data/\allowbreak 1g\_\allowbreak paper\_\allowbreak method\_\allowbreak on\_\allowbreak our\_\allowbreak data.ipynb, \allowbreak results/\allowbreak tables/\allowbreak 1\_\allowbreak evaluation\_\allowbreak on\_\allowbreak our\_\allowbreak data/\allowbreak paper\_\allowbreak method\_\allowbreak on\_\allowbreak our\_\allowbreak data.csv, \allowbreak paper\_\allowbreak method\_\allowbreak levels.csv, \allowbreak 2\_\allowbreak understanding/\allowbreak b\_\allowbreak similarity/\allowbreak 2c (section 8)}
-
+unused ones. Our hypothesis: the metrics measure a visual similarity that goes no further than what the eye sees
+(Section~\ref{sec:critique}; a caveat on pretraining: Appendix~\ref{sec:app-training}).

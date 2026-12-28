@@ -5,42 +5,29 @@ The paper rests on two equivalences, which it states as intuitions without testi
 becomes for the model to produce a generated image when a given image is removed from its training, as measured by
 the model's loss on this image~\cite{koh2017understanding,zheng2024intriguing}.
 \emph{Presence}, what the benchmark records as its reference: the paintings used to customise the model.
-\emph{Similarity}, what the metrics compute: how close the features of a painting are to those of the generated
-image. The first equivalence assumes that similarity measures influence; the second, that every painting present in
-training is influential. Neither holds on our data: the first explains why the method fails
-(Section~\ref{sec:ourprompts}); the second means that even a metric that measured influence could not score well on
-this benchmark (Section~\ref{sec:presence}).
+\emph{Similarity}, what the metrics compute. The first equivalence assumes that similarity measures influence; the
+second, that every painting present in training is influential. Neither holds on our data.
 
 \subsection{The score follows style and subject}\label{sec:ourprompts}\label{sec:react}
 \src{notebooks/\allowbreak 2\_\allowbreak understanding/\allowbreak a\_\allowbreak data\_\allowbreak prep/\allowbreak 2a, 2b, \allowbreak b\_\allowbreak similarity/\allowbreak 2d, \allowbreak docs/\allowbreak protocol.md}
 The paper itself notes that ``assessing visual similarity is not equivalent to attributing data influence''
 \cite[Section~4.1]{wang2023evaluating}, and tunes the features on its data (the mapper). One could hope that learned
-features capture more than what the eye sees: the touch, composition or proportions of one specific painting. They
-would then measure a similarity fine enough to approach influence. We test this.
+features capture what is specific to one painting, and so approach influence. We test this.
 
 \emph{The test.} A painting that was not used to customise a model has no influence on its images through this
 customisation. A metric that tracked influence should therefore not tell two unused paintings apart. We compare
-unused paintings that differ in one visible respect only: the painter's style, or the subject of the prompt.
-
-\emph{Our prompts.} To control the subject, we cannot use the paper's prompts: they ask for things many of our
-painters paint (the sun, a tree, a river), without telling which painter paints which. We write 6 prompts of our own,
-one per genre that WikiArt assigns to the paintings (e.g.\ a landscape, a portrait; Appendix~\ref{sec:app-prompts}),
-each followed by the style token; these labels tell which of a painter's paintings show the subject. Each model
-generates 4 images per prompt: 960 images, compared with the five features of Section~\ref{sec:reimpl}.
+unused paintings that differ in one visible respect only: the painter's style, or the subject of the prompt. To
+control the subject, we write 6 prompts of our own, one per genre that WikiArt assigns to the paintings (e.g.\ a
+landscape, a portrait; Appendix~\ref{sec:app-prompts}). Each model generates 4 images per prompt: 960 images.
 
 \emph{The comparisons}. Each comparison opposes two groups of paintings and asks: faced
 with a generated image, does the metric prefer one group? Take an image of Monet's model~A generated with ``a
 landscape''. \textbf{Style}: the landscapes of Monet's lot~B against the landscapes of the other painters; none was
 used, only the painter changes. \textbf{Subject}: the landscapes of Monet's lot~B against his other paintings of
 lot~B; none was used, only the subject changes. Finally, the \textbf{subject trap}: the landscapes of lot~B, unused,
-against the other paintings of lot~A, used. We take one painting from each group and check which
-one the metric finds closer to the image. Doing this for every possible pair gives the probability that the metric
-prefers the first group: 0.5 if it does not tell the two groups apart, 1 if it always prefers the first. We compute
-this probability for each image that has paintings in both groups (484 of the 960: a painter's unused lot does not
-always show the subject), then average it so that each painter and each prompt weigh the same:
-first over the images of one painter with one prompt, then over the prompts, then over the 20 painters. This gives
-one score per comparison and feature (Figure~\ref{fig:crossed}), with a 95\% interval from 2{,}000 random redraws of
-painters and prompts.
+against the other paintings of lot~A, used. Over all pairs of one painting from each group, we compute
+the probability that the metric finds the first closer to the image: 0.5 if it does not tell the two groups apart, 1
+if it always prefers the first (averaging and intervals: Appendix~\ref{sec:app-prompts}).
 
 \begin{figure}[t]
   \fig{fig_crossed.pdf}{reaction of each metric to style, subject and use}
@@ -55,34 +42,28 @@ interval above 0.5. Their score is thus driven by factors that are not influence
 without influence above another. They even rank an unused painting showing the subject above a used one that does not
 (0.61 for CSD to 0.76 for CLIP); only SSCD escapes this (0.53). What moves the score is style and subject.
 
-\emph{What this says about the benchmark.} The high scores of the paper on Artchive (Section~\ref{sec:paperdata}), like ours at level~1
+\emph{What this says about the benchmark.} The high scores on Artchive, like ours at level~1
 (Figure~\ref{fig:levels}), come from the fact that the exemplars are nearly the only candidates
-with the artist's style: once this advantage is removed, as among a painter's own works, the score falls to chance.
-The benchmark therefore cannot tell a similarity metric that says something about influence from
-one that measures mere perceptual resemblance: a metric can score
-well on it while detecting nothing of the training data.
+with the artist's style: once this advantage is removed, the score falls to chance. A metric can thus score well on
+this benchmark while detecting nothing of the training data.
 
 \subsection{Presence is not influence, painting by painting}\label{sec:presence}\label{sec:loo}
 \src{notebooks/\allowbreak 3\_\allowbreak beyond\_\allowbreak similarity/\allowbreak 3d\_\allowbreak leave\_\allowbreak one\_\allowbreak out.ipynb, \allowbreak 3e\_\allowbreak influence\_\allowbreak loss.ipynb, \allowbreak read\_3f.py; results/\allowbreak tables/\allowbreak 3\_\allowbreak beyond\_\allowbreak similarity/\allowbreak influence\_\allowbreak loss\_\allowbreak summary.csv, \allowbreak absolute\_\allowbreak influence\_\allowbreak summary.csv}
-\emph{The argument.} We defined the influence of a painting on an image as how much harder it becomes for the model to
-produce the image when this painting is removed from training. The benchmark counts each of the 12 used paintings as a correct answer for every
+\emph{The argument.} The benchmark counts each of the 12 used paintings as a correct answer for every
 image of the model: it thus assumes that each of them, taken alone, influenced the image. But the model learns from 12
 paintings at once. If one is removed, the other 11 may suffice to produce the same image: the influence then belongs
-to the lot, and no painting is influential on its own. In that case, the benchmark's ground truth would measure presence: a
-metric that measured influence would not score well on it. We test this.
+to the lot, and no painting is influential on its own. We test this.
 
 \emph{The experiment.} We take two painters fixed in advance, Sisley and Rembrandt. For each, we train 12 models,
 each without one of the 12 paintings of lot~A. As the literature does~\cite{park2023trak,zheng2024intriguing}, we
 call effect of removing a painting on an image how much the denoising loss of this image rises, from the model
 trained on all 12 paintings to the model trained without this one. We measure it on 40 images generated by the
-painter's full model: 16 with the training prompt alone (``a picture in the style of $\langle$new1$\rangle$ art''),
-without a subject: the model is then free to reproduce its paintings, so the influence of a single painting, if there
-is one, has the best chance to show; and 24 with our 6 subject prompts (Section~\ref{sec:ourprompts}). Two trainings never give exactly the same loss, so
-a rise alone proves nothing: we measure the same effect on 40 control images, generated by the other painter's model,
-which the painting cannot have influenced. A painting is influential if removing it raises the loss more on its
-painter's images than on the control images. Rule: the 12 paintings are influential on average if the mean of this
-difference has an interval above 0. This comparison was added after the runs; the test fixed before them gives the
-same answer (Appendix~\ref{sec:app-loo}).
+painter's full model, 16 without a subject and 24 with our subject prompts (Appendix~\ref{sec:app-loo}). Two
+trainings never give exactly the same loss, so we measure the same effect on 40 control images, generated by the
+other painter's model, which the painting cannot have influenced. A painting is influential if removing it raises
+the loss more on its painter's images than on the control images. Rule: the 12 paintings are influential on average
+if the mean of this difference has an interval above 0. This comparison was added after the runs; the test fixed
+before them gives the same answer (Appendix~\ref{sec:app-loo}).
 
 \emph{The result.} No painting is influential on its own. The difference has an interval above 0 for none of
 Sisley's 12 paintings and one of Rembrandt's (1 of 24, about what chance alone gives). Averaged over the 12, it is

@@ -1,0 +1,26 @@
+\section{The paper's method}\label{sec:method}
+% Condensed from Téodora's text (her draft of 28 December 2026); her full text: Appendix, sections/app_method.tex.
+The method proposed by Wang et al.~\cite{wang2023evaluating} can be divided into two main steps. First, the authors
+create a dataset of generated images for which they know which training images have been given additional
+influence. They then use this dataset to evaluate and improve different image retrieval methods (full description:
+Appendix~\ref{sec:app-method}).
+
+\emph{Dataset construction.} The authors fine-tune Stable Diffusion with Custom Diffusion~\cite{kumari2023multi},
+which only updates a subset of the parameters of the cross-attention layers, on a set of images representing a
+concept, referred to as exemplars. The model learns to associate a new token $V^*$ with this concept, for instance
+``A picture in the style of $V^*$ art'' for several paintings by the same artist. When generating new paintings in
+the artist's style, we can reasonably expect the exemplars to have a greater influence on the result: although their
+individual contributions remain unknown, this provides an approximate ground truth for the attribution problem. On
+Artchive, the authors fine-tune a separate model for each of 255 artists on an average of 12 paintings, then
+generate images with descriptions written by ChatGPT or prompts specifying an object.
+
+\emph{Image retrieval.} The exemplars are mixed with one million randomly selected images from LAION. Each image is
+represented by a feature vector from a pretrained encoder (CLIP~\cite{radford2021learning}, DINO~\cite{caron2021emerging}, ViT, ALADIN for
+artistic style, SSCD~\cite{pizzi2022self} for copy detection), and the candidates are ranked in decreasing order of
+the cosine similarity $s(u,v) = u^\top v / (\|u\|_2\|v\|_2)$ with the generated image. Ideally, the exemplars should
+appear at the beginning of this ranking.
+
+\emph{The mapper.}\label{sec:mapper} The authors freeze the encoder and learn two affine transformations,
+$H_1(u) = W_1u + b_1$ for the candidates and $H_2(v) = W_2v + b_2$ for the generated images, by contrastive learning:
+each generated image is pulled towards its exemplars and away from the exemplars of other customised models, with a
+regularisation that keeps $W_1$ and $W_2$ close to orthogonal. We refer to these two transformations as the mapper.
